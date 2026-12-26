@@ -8,357 +8,107 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.widget.*;
 import android.content.SharedPreferences;
 import android.text.InputType;
-
 import org.json.JSONArray;
 import org.json.JSONObject;
-
 import java.util.ArrayList;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private final int navy = Color.rgb(10, 31, 88);
-    private final int blue = Color.rgb(111, 150, 209);
-    private final int ivory = Color.rgb(247, 242, 236);
-    private final int ink = Color.rgb(35, 45, 65);
-    private LinearLayout page;
-    private LinearLayout content;
-    private String currentMenu = "Dashboard";
+    private final int navy=Color.rgb(10,31,88), blue=Color.rgb(111,150,209), ivory=Color.rgb(247,242,236), ink=Color.rgb(35,45,65);
+    private LinearLayout page,content;
+    private String currentMenu="Dashboard";
     private SharedPreferences prefs;
-    private final ArrayList<Flower> flowers = new ArrayList<>();
+    private final ArrayList<Flower> flowers=new ArrayList<>();
+    private final ArrayList<Supply> supplies=new ArrayList<>();
+    private final ArrayList<Purchase> purchases=new ArrayList<>();
 
-    private static class Flower {
-        String name;
-        int price;
-        Flower(String name, int price) { this.name = name; this.price = price; }
-    }
+    private static class Flower { String name; int price,stock; double cost; Flower(String n,int p,int s,double c){name=n;price=p;stock=s;cost=c;} }
+    private static class Supply { String name; int stock; double cost; Supply(String n,int s,double c){name=n;stock=s;cost=c;} }
+    private static class Line { String name; int qty,price; Line(String n,int q,int p){name=n;qty=q;price=p;} }
+    private static class Purchase { String type,supplier,date,status; int packing,ongkir,parkir,kargo,other; ArrayList<Line> lines=new ArrayList<>(); }
 
-    @Override public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        prefs = getSharedPreferences("daily_bloom_local", MODE_PRIVATE);
-        loadFlowers();
-        getWindow().setStatusBarColor(navy);
-        getWindow().setNavigationBarColor(navy);
-        showApp();
-    }
-
-    private void showApp() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(ivory);
-
-        page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(18), dp(22), dp(18), dp(24));
-        scroll.addView(page);
-
-        TextView brand = new TextView(this);
-        brand.setText("DAILY BLOOM");
-        brand.setTextSize(26);
-        brand.setTextColor(navy);
-        brand.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        page.addView(brand);
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("FLOWER SHOP MANAGEMENT");
-        subtitle.setTextSize(11);
-        subtitle.setTextColor(blue);
-        subtitle.setPadding(0, dp(3), 0, dp(16));
-        page.addView(subtitle);
-
-        TextView navLabel = new TextView(this);
-        navLabel.setText("MENU UTAMA");
-        navLabel.setTextColor(ink);
-        navLabel.setTextSize(11);
-        navLabel.setTypeface(null, Typeface.BOLD);
-        navLabel.setPadding(0, 0, 0, dp(8));
-        page.addView(navLabel);
-
-        String[] menus = {"Dashboard", "Stok", "Pembelian", "Penjualan", "Laporan", "Pengaturan"};
-        LinearLayout nav = new LinearLayout(this);
-        nav.setOrientation(LinearLayout.VERTICAL);
-        page.addView(nav);
-        for (String menu : menus) {
-            Button b = new Button(this);
-            b.setAllCaps(false);
-            b.setText(menu.equals("Stok") ? "Stok Bunga" : menu);
-            b.setTextSize(14);
-            b.setTextColor(menu.equals(currentMenu) ? Color.WHITE : navy);
-            b.setBackground(round(menu.equals(currentMenu) ? navy : Color.WHITE, 14));
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, dp(44));
-            bp.bottomMargin = dp(6);
-            nav.addView(b, bp);
-            b.setOnClickListener(v -> {
-                currentMenu = menu;
-                renderContent();
-                showApp();
-            });
-        }
-
-        content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
-        cp.topMargin = dp(12);
-        page.addView(content, cp);
+    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("daily_bloom_local",MODE_PRIVATE);loadData();getWindow().setStatusBarColor(navy);getWindow().setNavigationBarColor(navy);showApp();}
+    private void showApp(){
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(ivory);
+        page=new LinearLayout(this);page.setOrientation(1);page.setPadding(dp(18),dp(22),dp(18),dp(24));scroll.addView(page);
+        TextView brand=text("DAILY BLOOM",26,navy);brand.setTypeface(null,Typeface.BOLD);page.addView(brand);
+        TextView sub=text("FLOWER SHOP MANAGEMENT",11,blue);sub.setPadding(0,dp(3),0,dp(16));page.addView(sub);
+        TextView label=text("MENU UTAMA",11,ink);label.setTypeface(null,Typeface.BOLD);label.setPadding(0,0,0,dp(8));page.addView(label);
+        LinearLayout nav=new LinearLayout(this);nav.setOrientation(1);page.addView(nav);
+        String[] menus={"Dashboard","Stok","Pembelian","Penjualan","Laporan","Pengaturan"};
+        for(String menu:menus){Button b=button(menu.equals("Stok")?"Stok Bunga":menu,menu.equals(currentMenu));LinearLayout.LayoutParams p=match();p.bottomMargin=dp(6);nav.addView(b,p);b.setOnClickListener(v->{currentMenu=menu;showApp();});}
+        content=new LinearLayout(this);content.setOrientation(1);LinearLayout.LayoutParams cp=match();cp.topMargin=dp(12);page.addView(content,cp);
         renderContent();
-
-        TextView footer = new TextView(this);
-        footer.setText("DAILY BLOOM • Data tersimpan di perangkat ini");
-        footer.setTextColor(Color.GRAY);
-        footer.setTextSize(10);
-        footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, dp(22), 0, 0);
-        page.addView(footer);
-
+        TextView foot=text("DAILY BLOOM • Data tersimpan di perangkat ini",10,Color.GRAY);foot.setGravity(Gravity.CENTER);foot.setPadding(0,dp(22),0,0);page.addView(foot);
         setContentView(scroll);
     }
-
-    private void renderContent() {
-        if (content == null) return;
-        content.removeAllViews();
-        if ("Dashboard".equals(currentMenu)) renderDashboard();
-        else if ("Stok".equals(currentMenu)) renderStock();
-        else if ("Pengaturan".equals(currentMenu)) renderSettings();
-        else renderComingSoon(currentMenu);
-    }
-
-    private void renderDashboard() {
-        heading("Dashboard");
-        TextView intro = text("Ringkasan awal DAILY BLOOM. Angka akan terisi setelah fitur transaksi diaktifkan.", 13, ink);
-        card(intro);
-        metric("Jenis bunga terdaftar", String.valueOf(flowers.size()));
-        metric("Total stok bunga", "0 tangkai");
-        metric("Penjualan hari ini", "Rp0");
-        metric("Laba hari ini", "Rp0");
-        TextView tip = text("Mulai dengan membuka menu Stok Bunga untuk mengelola daftar bunga.", 13, navy);
-        card(tip);
-    }
-
-    private void renderStock() {
+    private void renderContent(){content.removeAllViews();switch(currentMenu){case "Dashboard":renderDashboard();break;case "Stok":renderStock();break;case "Pembelian":renderPurchases();break;case "Pengaturan":heading("Pengaturan");card(text("DAILY BLOOM • Fresh Blue • Mode offline",13,navy));card(text("Data tersimpan di perangkat ini. Backup dan akun karyawan akan ditambahkan pada tahap berikutnya.",12,ink));break;default:heading(currentMenu);card(text("Fitur "+currentMenu+" akan diaktifkan pada tahap berikutnya.",14,ink));}}
+    private void renderDashboard(){heading("Dashboard");metric("Jenis bunga",String.valueOf(flowers.size()));int total=0;for(Flower f:flowers)total+=f.stock;metric("Total stok bunga",total+" tangkai");metric("Jenis supplies",String.valueOf(supplies.size()));metric("Transaksi pembelian",String.valueOf(purchases.size()));card(text("Pembelian yang dikonfirmasi akan otomatis menambah stok dan memperbarui HPP rata-rata.",12,navy));}
+    private void renderStock(){
         heading("Stok Bunga");
-        TextView info = text("Daftar master bunga. Satuan stok DAILY BLOOM adalah tangkai. Stok awal belum diisi dan akan tetap 0 sampai transaksi pembelian dibuat.", 12, ink);
-        card(info);
-
-        Button add = button("+ Tambah bunga", true);
-        content.addView(add, matchWrap());
-        add.setOnClickListener(v -> showFlowerDialog(-1));
-
-        if (flowers.isEmpty()) {
-            TextView empty = text("Belum ada data bunga. Tekan Tambah bunga untuk mulai.", 14, ink);
-            empty.setGravity(Gravity.CENTER);
-            card(empty);
-            return;
-        }
-
-        for (int i = 0; i < flowers.size(); i++) {
-            final int index = i;
-            Flower f = flowers.get(i);
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.VERTICAL);
-            row.setPadding(dp(14), dp(12), dp(14), dp(12));
-            row.setBackground(round(Color.WHITE, 14));
-            LinearLayout.LayoutParams rp = matchWrap();
-            rp.topMargin = dp(8);
-            content.addView(row, rp);
-
-            TextView name = text(f.name, 16, navy);
-            name.setTypeface(null, Typeface.BOLD);
-            row.addView(name);
-            row.addView(text("Stok: 0 tangkai  •  Harga jual: " + rupiah(f.price), 12, ink));
-
-            LinearLayout actions = new LinearLayout(this);
-            actions.setOrientation(LinearLayout.HORIZONTAL);
-            Button edit = button("Edit", false);
-            Button delete = button("Hapus", false);
-            LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, dp(40), 1);
-            ap.topMargin = dp(8);
-            ap.rightMargin = dp(5);
-            actions.addView(edit, ap);
-            LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(0, dp(40), 1);
-            dp.topMargin = dp(8);
-            actions.addView(delete, dp);
-            row.addView(actions);
-
-            edit.setOnClickListener(v -> showFlowerDialog(index));
-            delete.setOnClickListener(v -> confirmDelete(index));
-        }
+        Button add=button("+ Tambah bunga",true);content.addView(add,match());add.setOnClickListener(v->showFlowerDialog(-1));
+        if(flowers.isEmpty())card(text("Belum ada data bunga. Tambahkan nama bunga dan harga jual terlebih dahulu.",13,ink));
+        for(int i=0;i<flowers.size();i++){final int ix=i;Flower f=flowers.get(i);LinearLayout box=panel();TextView t=text(f.name,16,navy);t.setTypeface(null,Typeface.BOLD);box.addView(t);box.addView(text("Stok: "+f.stock+" tangkai  •  HPP: "+rupiah((int)Math.round(f.cost))+"  •  Jual: "+rupiah(f.price),12,ink));LinearLayout actions=new LinearLayout(this);Button edit=button("Edit",false),del=button("Hapus",false);LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,dp(40),1);a.topMargin=dp(6);a.rightMargin=dp(5);actions.addView(edit,a);LinearLayout.LayoutParams d=new LinearLayout.LayoutParams(0,dp(40),1);d.topMargin=dp(6);actions.addView(del,d);box.addView(actions);edit.setOnClickListener(v->showFlowerDialog(ix));del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Hapus bunga?").setMessage(f.name).setNegativeButton("Batal",null).setPositiveButton("Hapus",(x,w)->{flowers.remove(ix);saveData();renderContent();}).show());}
+        heading("Stok Supplies");
+        Button addS=button("+ Tambah supplies",false);content.addView(addS,match());addS.setOnClickListener(v->showSupplyDialog(-1));
+        if(supplies.isEmpty())card(text("Belum ada supplies. Tambahkan wrap, stiker, pita, dan plastik packing.",13,ink));
+        for(int i=0;i<supplies.size();i++){final int ix=i;Supply s=supplies.get(i);LinearLayout box=panel();TextView t=text(s.name,15,navy);t.setTypeface(null,Typeface.BOLD);box.addView(t);box.addView(text("Stok: "+s.stock+"  •  HPP: "+rupiah((int)Math.round(s.cost)),12,ink));LinearLayout actions=new LinearLayout(this);Button edit=button("Edit",false),del=button("Hapus",false);LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,dp(40),1);a.topMargin=dp(6);a.rightMargin=dp(5);actions.addView(edit,a);LinearLayout.LayoutParams d=new LinearLayout.LayoutParams(0,dp(40),1);d.topMargin=dp(6);actions.addView(del,d);box.addView(actions);edit.setOnClickListener(v->showSupplyDialog(ix));del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Hapus supplies?").setMessage(s.name).setNegativeButton("Batal",null).setPositiveButton("Hapus",(x,w)->{supplies.remove(ix);saveData();renderContent();}).show());}
     }
-
-    private void renderSettings() {
-        heading("Pengaturan");
-        card(text("Versi awal menyimpan daftar bunga secara lokal di perangkat Android ini. Data tidak dikirim ke server.", 13, ink));
-        card(text("Nama aplikasi: DAILY BLOOM\nTema: Fresh Blue\nSatuan bunga: Tangkai\nMode: Offline", 13, navy));
-        card(text("Pengaturan toko, akun karyawan, sinkronisasi, dan backup akan ditambahkan pada tahap berikutnya.", 12, ink));
+    private void renderPurchases(){
+        heading("Pembelian");
+        card(text("Catat pembelian bunga atau supplies. Stok dan HPP hanya berubah setelah transaksi dikonfirmasi.",13,ink));
+        Button add=button("+ Pembelian baru",true);content.addView(add,match());add.setOnClickListener(v->showPurchaseDialog());
+        if(purchases.isEmpty())card(text("Belum ada riwayat pembelian.",13,ink));
+        for(Purchase p:purchases){LinearLayout box=panel();TextView h=text(p.type+" • "+p.status,15,navy);h.setTypeface(null,Typeface.BOLD);box.addView(h);box.addView(text(p.date+"  |  Supplier: "+p.supplier,12,ink));int total=0;for(Line l:p.lines)total+=l.qty*l.price;total+=p.packing+p.ongkir+p.parkir+p.kargo+p.other;box.addView(text(p.lines.size()+" item  •  Total "+rupiah(total),13,ink));}
     }
-
-    private void renderComingSoon(String menu) {
-        heading(menu);
-        card(text("Menu " + menu + " sudah dapat dibuka. Fitur ini sedang disiapkan dan belum digunakan untuk transaksi nyata.", 14, ink));
-        card(text("Kami akan menghubungkan menu ini setelah fondasi data bunga dan penyimpanan lokal selesai diuji.", 12, navy));
+    private void showFlowerDialog(int index){boolean edit=index>=0;Flower old=edit?flowers.get(index):null;LinearLayout f=form();EditText n=field("Nama bunga",edit?old.name:"",false),p=field("Harga jual per tangkai (Rp)",edit?String.valueOf(old.price):"",true);f.addView(n);f.addView(p);new AlertDialog.Builder(this).setTitle(edit?"Edit bunga":"Tambah bunga").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{try{String name=n.getText().toString().trim();int price=Integer.parseInt(p.getText().toString().trim());if(name.isEmpty()||price<0)throw new Exception();if(edit){old.name=name;old.price=price;}else flowers.add(new Flower(name,price,0,0));saveData();renderContent();}catch(Exception e){toast("Periksa nama dan harga bunga.");}}).show();}
+    private void showSupplyDialog(int index){boolean edit=index>=0;Supply old=edit?supplies.get(index):null;LinearLayout f=form();EditText n=field("Nama supplies",edit?old.name:"",false);f.addView(n);new AlertDialog.Builder(this).setTitle(edit?"Edit supplies":"Tambah supplies").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{String name=n.getText().toString().trim();if(name.isEmpty()){toast("Nama supplies harus diisi.");return;}if(edit)old.name=name;else supplies.add(new Supply(name,0,0));saveData();renderContent();}).show();}
+    private void showPurchaseDialog(){
+        if(flowers.isEmpty()&&supplies.isEmpty()){toast("Tambahkan master bunga atau supplies terlebih dahulu di menu Stok.");return;}
+        LinearLayout f=form();
+        Spinner type=new Spinner(this);String[] types={"Bunga","Supplies"};type.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,types));f.addView(type);
+        EditText supplier=field("Nama supplier", "",false);f.addView(supplier);
+        EditText item=field("Nama item (sesuai master stok)", "",false);f.addView(item);
+        EditText qty=field("Jumlah unit", "",true);f.addView(qty);
+        EditText price=field("Harga beli per unit (Rp)", "",true);f.addView(price);
+        TextView costLabel=text("Biaya tambahan pembelian bunga (Rp)",13,navy);costLabel.setPadding(0,dp(10),0,dp(4));f.addView(costLabel);
+        EditText packing=field("Packing", "0",true),ongkir=field("Ongkir", "0",true),parkir=field("Parkir", "0",true),kargo=field("Kargo", "0",true),other=field("Lainnya", "0",true);
+        f.addView(packing);f.addView(ongkir);f.addView(parkir);f.addView(kargo);f.addView(other);
+        type.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> a){}public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){boolean flower=pos==0;costLabel.setVisibility(flower?View.VISIBLE:View.GONE);packing.setVisibility(flower?View.VISIBLE:View.GONE);ongkir.setVisibility(flower?View.VISIBLE:View.GONE);parkir.setVisibility(flower?View.VISIBLE:View.GONE);kargo.setVisibility(flower?View.VISIBLE:View.GONE);other.setVisibility(flower?View.VISIBLE:View.GONE);}});
+        new AlertDialog.Builder(this).setTitle("Pembelian baru").setView(f).setNegativeButton("Batal",null).setPositiveButton("Konfirmasi pembelian",(d,w)->{
+            try{
+                String sup=supplier.getText().toString().trim(),name=item.getText().toString().trim();int q=Integer.parseInt(qty.getText().toString().trim()),pr=Integer.parseInt(price.getText().toString().trim());
+                if(sup.isEmpty()||name.isEmpty()||q<=0||pr<0)throw new Exception();
+                boolean isFlower=type.getSelectedItemPosition()==0;
+                Flower fl=null;Supply sp=null;
+                if(isFlower){for(Flower x:flowers)if(x.name.equalsIgnoreCase(name))fl=x;if(fl==null)throw new Exception();}
+                else{for(Supply x:supplies)if(x.name.equalsIgnoreCase(name))sp=x;if(sp==null)throw new Exception();}
+                int c1=num(packing),c2=num(ongkir),c3=num(parkir),c4=num(kargo),c5=num(other);
+                if(!isFlower&&(c1+c2+c3+c4+c5)>0)throw new Exception();
+                Purchase pur=new Purchase();pur.type=isFlower?"Pembelian Bunga":"Pembelian Supplies";pur.supplier=sup;pur.date=java.text.DateFormat.getDateInstance().format(new java.util.Date());pur.status="Dikonfirmasi";pur.packing=c1;pur.ongkir=c2;pur.parkir=c3;pur.kargo=c4;pur.other=c5;pur.lines.add(new Line(name,q,pr));
+                if(isFlower){double extra=(double)(c1+c2+c3+c4+c5)/q;double newCost=((fl.stock*fl.cost)+(q*(pr+extra)))/(fl.stock+q);fl.stock+=q;fl.cost=newCost;}
+                else{sp.cost=((sp.stock*sp.cost)+(q*pr))/(sp.stock+q);sp.stock+=q;}
+                purchases.add(pur);saveData();renderContent();toast("Pembelian dikonfirmasi. Stok dan HPP diperbarui.");
+            }catch(Exception e){toast("Data belum valid. Pastikan item sudah terdaftar di Stok dan jumlah/harga benar.");}
+        }).show();
     }
-
-    private void showFlowerDialog(int index) {
-        boolean editing = index >= 0;
-        Flower old = editing ? flowers.get(index) : null;
-        LinearLayout form = new LinearLayout(this);
-        form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(dp(20), dp(8), dp(20), 0);
-
-        EditText name = new EditText(this);
-        name.setSingleLine(true);
-        name.setHint("Contoh: Aster Pink");
-        name.setText(editing ? old.name : "");
-        form.addView(name);
-
-        EditText price = new EditText(this);
-        price.setSingleLine(true);
-        price.setInputType(InputType.TYPE_CLASS_NUMBER);
-        price.setHint("Harga jual per tangkai (Rp)");
-        price.setText(editing ? String.valueOf(old.price) : "");
-        form.addView(price);
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-            .setTitle(editing ? "Edit bunga" : "Tambah bunga")
-            .setView(form)
-            .setNegativeButton("Batal", null)
-            .setPositiveButton("Simpan", null)
-            .create();
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String n = name.getText().toString().trim();
-            String p = price.getText().toString().trim();
-            if (n.isEmpty() || p.isEmpty()) {
-                Toast.makeText(this, "Nama dan harga jual harus diisi.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            try {
-                int value = Integer.parseInt(p);
-                if (value < 0) throw new NumberFormatException();
-                if (editing) {
-                    old.name = n;
-                    old.price = value;
-                } else {
-                    flowers.add(new Flower(n, value));
-                }
-                saveFlowers();
-                dialog.dismiss();
-                renderContent();
-                Toast.makeText(this, "Data bunga berhasil disimpan.", Toast.LENGTH_SHORT).show();
-            } catch (NumberFormatException ex) {
-                Toast.makeText(this, "Harga harus berupa angka yang valid.", Toast.LENGTH_SHORT).show();
-            }
-        }));
-        dialog.show();
-    }
-
-    private void confirmDelete(int index) {
-        new AlertDialog.Builder(this)
-            .setTitle("Hapus bunga?")
-            .setMessage("Data " + flowers.get(index).name + " akan dihapus dari daftar.")
-            .setNegativeButton("Batal", null)
-            .setPositiveButton("Hapus", (d, w) -> {
-                flowers.remove(index);
-                saveFlowers();
-                renderContent();
-                Toast.makeText(this, "Data bunga dihapus.", Toast.LENGTH_SHORT).show();
-            }).show();
-    }
-
-    private void loadFlowers() {
-        flowers.clear();
-        try {
-            JSONArray array = new JSONArray(prefs.getString("flowers", "[]"));
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject obj = array.getJSONObject(i);
-                flowers.add(new Flower(obj.optString("name"), obj.optInt("price", 0)));
-            }
-        } catch (Exception ignored) { }
-    }
-
-    private void saveFlowers() {
-        JSONArray array = new JSONArray();
-        for (Flower f : flowers) {
-            JSONObject obj = new JSONObject();
-            try {
-                obj.put("name", f.name);
-                obj.put("price", f.price);
-                array.put(obj);
-            } catch (Exception ignored) { }
-        }
-        prefs.edit().putString("flowers", array.toString()).apply();
-    }
-
-    private void heading(String value) {
-        TextView h = text(value, 21, navy);
-        h.setTypeface(null, Typeface.BOLD);
-        h.setPadding(0, 0, 0, dp(10));
-        content.addView(h);
-    }
-
-    private void metric(String label, String value) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(14), dp(12), dp(14), dp(12));
-        box.setBackground(round(Color.WHITE, 14));
-        LinearLayout.LayoutParams lp = matchWrap();
-        lp.bottomMargin = dp(8);
-        content.addView(box, lp);
-        box.addView(text(label, 12, ink));
-        TextView v = text(value, 20, navy);
-        v.setTypeface(null, Typeface.BOLD);
-        box.addView(v);
-    }
-
-    private void card(TextView child) {
-        LinearLayout box = new LinearLayout(this);
-        box.setPadding(dp(14), dp(13), dp(14), dp(13));
-        box.setBackground(round(Color.WHITE, 14));
-        LinearLayout.LayoutParams lp = matchWrap();
-        lp.bottomMargin = dp(8);
-        content.addView(box, lp);
-        box.addView(child);
-    }
-
-    private TextView text(String value, int size, int color) {
-        TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(color);
-        return t;
-    }
-
-    private Button button(String label, boolean primary) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setAllCaps(false);
-        b.setTextSize(13);
-        b.setTextColor(primary ? Color.WHITE : navy);
-        b.setBackground(round(primary ? navy : blue, 12));
-        return b;
-    }
-
-    private GradientDrawable round(int color, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        return d;
-    }
-
-    private LinearLayout.LayoutParams matchWrap() {
-        return new LinearLayout.LayoutParams(-1, -2);
-    }
-
-    private int dp(int value) {
-        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
-    }
-
-    private String rupiah(int value) {
-        return String.format(Locale.US, "Rp%,d", value).replace(',', '.');
-    }
+    private int num(EditText e){String s=e.getText().toString().trim();return s.isEmpty()?0:Integer.parseInt(s);}
+    private void loadData(){try{JSONObject root=new JSONObject(prefs.getString("db","{}"));JSONArray a=root.optJSONArray("flowers");if(a!=null)for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);flowers.add(new Flower(o.optString("name"),o.optInt("price"),o.optInt("stock"),o.optDouble("cost")));}a=root.optJSONArray("supplies");if(a!=null)for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);supplies.add(new Supply(o.optString("name"),o.optInt("stock"),o.optDouble("cost")));}a=root.optJSONArray("purchases");if(a!=null)for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);Purchase p=new Purchase();p.type=o.optString("type");p.supplier=o.optString("supplier");p.date=o.optString("date");p.status=o.optString("status");p.packing=o.optInt("packing");p.ongkir=o.optInt("ongkir");p.parkir=o.optInt("parkir");p.kargo=o.optInt("kargo");p.other=o.optInt("other");JSONArray ls=o.optJSONArray("lines");if(ls!=null)for(int j=0;j<ls.length();j++){JSONObject l=ls.getJSONObject(j);p.lines.add(new Line(l.optString("name"),l.optInt("qty"),l.optInt("price")));}purchases.add(p);}}catch(Exception ignored){}}
+    private void saveData(){try{JSONObject root=new JSONObject();JSONArray a=new JSONArray();for(Flower f:flowers){JSONObject o=new JSONObject();o.put("name",f.name);o.put("price",f.price);o.put("stock",f.stock);o.put("cost",f.cost);a.put(o);}root.put("flowers",a);a=new JSONArray();for(Supply s:supplies){JSONObject o=new JSONObject();o.put("name",s.name);o.put("stock",s.stock);o.put("cost",s.cost);a.put(o);}root.put("supplies",a);a=new JSONArray();for(Purchase p:purchases){JSONObject o=new JSONObject();o.put("type",p.type);o.put("supplier",p.supplier);o.put("date",p.date);o.put("status",p.status);o.put("packing",p.packing);o.put("ongkir",p.ongkir);o.put("parkir",p.parkir);o.put("kargo",p.kargo);o.put("other",p.other);JSONArray ls=new JSONArray();for(Line l:p.lines){JSONObject z=new JSONObject();z.put("name",l.name);z.put("qty",l.qty);z.put("price",l.price);ls.put(z);}o.put("lines",ls);a.put(o);}root.put("purchases",a);prefs.edit().putString("db",root.toString()).apply();}catch(Exception ignored){}}
+    private LinearLayout form(){LinearLayout x=new LinearLayout(this);x.setOrientation(1);x.setPadding(dp(20),dp(4),dp(20),0);return x;}
+    private EditText field(String hint,String value,boolean number){EditText e=new EditText(this);e.setSingleLine(true);e.setText(value);e.setHint(hint);if(number)e.setInputType(InputType.TYPE_CLASS_NUMBER);return e;}
+    private void heading(String s){TextView t=text(s,21,navy);t.setTypeface(null,Typeface.BOLD);t.setPadding(0,0,0,dp(10));content.addView(t);}
+    private void metric(String l,String v){LinearLayout b=panel();b.addView(text(l,12,ink));TextView x=text(v,20,navy);x.setTypeface(null,Typeface.BOLD);b.addView(x);}
+    private LinearLayout panel(){LinearLayout b=new LinearLayout(this);b.setOrientation(1);b.setPadding(dp(14),dp(12),dp(14),dp(12));b.setBackground(round(Color.WHITE,14));LinearLayout.LayoutParams p=match();p.bottomMargin=dp(8);content.addView(b,p);return b;}
+    private void card(TextView t){LinearLayout b=panel();b.addView(t);}
+    private TextView text(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);return t;}
+    private Button button(String s,boolean primary){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(13);b.setTextColor(primary?Color.WHITE:navy);b.setBackground(round(primary?navy:blue,12));return b;}
+    private GradientDrawable round(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));return d;}
+    private LinearLayout.LayoutParams match(){return new LinearLayout.LayoutParams(-1,-2);}
+    private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
+    private String rupiah(int v){return String.format(Locale.US,"Rp%,d",v).replace(',','.');}
+    private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
 }
