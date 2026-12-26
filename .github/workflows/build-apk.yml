@@ -4,14 +4,15 @@ name: Build DAILY BLOOM APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -25,6 +26,7 @@ jobs:
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
           echo "Using SDK Manager: $SDKMANAGER"
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses
 
       - name: Setup Gradle
@@ -32,7 +34,7 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      - name: Build DAILY BLOOM APK
         working-directory: DAILY_BLOOM_Android_Starter
         run: gradle assembleDebug
 
@@ -41,3 +43,5 @@ jobs:
         with:
           name: daily-bloom-debug-apk
           path: DAILY_BLOOM_Android_Starter/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
