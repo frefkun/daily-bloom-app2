@@ -180,7 +180,12 @@ public class MainActivity extends Activity {
             }catch(Exception e){toast("Data belum valid. Pastikan semua item terdaftar di Stok dan jumlah/harga benar.");}
         }).show();
     }
-    private ArrayList<String> flowerNames(){ArrayList<String> names=new ArrayList<>();for(Flower f:flowers)names.add(f.name);return names;}\n    private ArrayList<String> supplyNames(){ArrayList<String> names=new ArrayList<>();for(Supply s:supplies)names.add(s.name);return names;}\n    private Flower findFlower(String name){for(Flower f:flowers)if(f.name.equalsIgnoreCase(name.trim()))return f;return null;}\n    private Supply findSupply(String name){for(Supply s:supplies)if(s.name.equalsIgnoreCase(name.trim()))return s;return null;}\n    private AutoCompleteTextView autoField(ArrayList<String> names,String hint){AutoCompleteTextView e=new AutoCompleteTextView(this);e.setSingleLine(true);e.setThreshold(0);e.setHint(hint);e.setTextSize(16);e.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_dropdown_item_1line,names));e.setOnFocusChangeListener((v,has)->{if(has)e.showDropDown();});return e;}\n    private int num(EditText e){String s=e.getText().toString().trim();return s.isEmpty()?0:Integer.parseInt(s);}
+    private ArrayList<String> flowerNames(){ArrayList<String> names=new ArrayList<>();for(Flower f:flowers)names.add(f.name);return names;}
+    private ArrayList<String> supplyNames(){ArrayList<String> names=new ArrayList<>();for(Supply s:supplies)names.add(s.name);return names;}
+    private Flower findFlower(String name){for(Flower f:flowers)if(f.name.equalsIgnoreCase(name.trim()))return f;return null;}
+    private Supply findSupply(String name){for(Supply s:supplies)if(s.name.equalsIgnoreCase(name.trim()))return s;return null;}
+    private AutoCompleteTextView autoField(ArrayList<String> names,String hint){AutoCompleteTextView e=new AutoCompleteTextView(this);e.setSingleLine(true);e.setThreshold(0);e.setHint(hint);e.setTextSize(16);e.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_dropdown_item_1line,names));e.setOnFocusChangeListener((v,has)->{if(has)e.showDropDown();});return e;}
+    private int num(EditText e){String s=e.getText().toString().trim();return s.isEmpty()?0:Integer.parseInt(s);}
     private void loadData(){
         try{
             String saved=prefs.getString("db","");
