@@ -107,9 +107,15 @@ public class MainActivity extends Activity {
         }).show();
     }
     private void renderReports(){
-        heading("Laporan & Pengeluaran");
-        int total=0;for(Expense e:expenses)total+=e.amount;
-        metric("Total pengeluaran",rupiah(total));
+        heading("Laporan");
+        int revenue=0,totalExpense=0,cashSales=0,qrisSales=0,cashExpense=0,qrisExpense=0;double cogs=0;
+        for(Sale sale:sales){int subtotal=sale.packagingPrice;for(SaleLine line:sale.lines){subtotal+=line.qty*line.price;cogs+=line.qty*line.hpp;}cogs+=sale.packagingHpp;revenue+=subtotal;if("Cash".equals(sale.payment))cashSales+=subtotal;else qrisSales+=subtotal;}
+        for(Expense e:expenses){totalExpense+=e.amount;if("Cash".equals(e.payment))cashExpense+=e.amount;else qrisExpense+=e.amount;}
+        int gross=(int)Math.round(revenue-cogs),net=gross-totalExpense;
+        metric("Omzet penjualan",rupiah(revenue));metric("Laba kotor",rupiah(gross));metric("Pengeluaran operasional",rupiah(totalExpense));metric("Estimasi laba bersih",rupiah(net));
+        card(text("Penjualan • Cash "+rupiah(cashSales)+" | QRIS "+rupiah(qrisSales),12,navy));
+        card(text("Pengeluaran • Cash "+rupiah(cashExpense)+" | QRIS "+rupiah(qrisExpense),12,navy));
+        heading("Pengeluaran Operasional");
         Button add=button("+ Catat pengeluaran",true);content.addView(add,match());add.setOnClickListener(v->showExpenseDialog());
         if(expenses.isEmpty())card(text("Belum ada pengeluaran yang dicatat.",13,ink));
         for(int i=expenses.size()-1;i>=0;i--){Expense e=expenses.get(i);LinearLayout box=panel();TextView h=text(e.category+" • "+rupiah(e.amount),14,navy);h.setTypeface(null,Typeface.BOLD);box.addView(h);box.addView(text(e.date+" • "+e.payment,11,blue));box.addView(text(e.description,12,ink));}
