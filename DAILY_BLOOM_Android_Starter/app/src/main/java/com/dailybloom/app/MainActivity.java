@@ -191,8 +191,11 @@ public class MainActivity extends Activity {
     private void loadData(){
         try{
             String saved=localDatabase.readState();
-            if(saved==null||saved.trim().isEmpty()) saved=prefs.getString("db","");
-            if(saved.isEmpty()){
+            if(saved==null||saved.trim().isEmpty()){
+                saved=prefs.getString("db","");
+                if(saved!=null&&!saved.trim().isEmpty()) localDatabase.writeState(saved);
+            }
+            if(saved==null||saved.isEmpty()){
                 JSONArray legacy=new JSONArray(prefs.getString("flowers","[]"));
                 for(int i=0;i<legacy.length();i++){
                     JSONObject o=legacy.getJSONObject(i);
