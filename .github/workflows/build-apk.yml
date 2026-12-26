@@ -1,4 +1,5 @@
 name: Build DAILY BLOOM APK
+# Regenerate downloadable APK artifact
 
 on:
   workflow_dispatch:
