@@ -146,8 +146,8 @@ public class MainActivity extends Activity {
                 // Validate combined quantities per flower, including duplicate lines.
                 for(Flower fl:flowers){int requested=0;for(SaleLine line:sale.lines)if(line.name.equalsIgnoreCase(fl.name))requested+=line.qty;if(requested>fl.stock)throw new Exception();}
                 if(pi>0){for(int i=0;i<4;i++){Supply sp=null;for(Supply x:supplies)if(x.name.equalsIgnoreCase(recipeNames[pi-1][i])){sp=x;break;}int need=recipeQty[pi-1][i];if(sp==null||sp.stock<need)throw new Exception();sale.packagingHpp+=need*sp.cost;}}
-                for(SaleLine line:sale.lines)for(Flower fl:flowers)if(fl.name.equalsIgnoreCase(line.name)){fl.stock-=line.qty;break;}
-                if(pi>0)for(int i=0;i<4;i++)for(Supply sp:supplies)if(sp.name.equalsIgnoreCase(recipeNames[pi-1][i])){sp.stock-=recipeQty[pi-1][i];break;}
+                for(SaleLine line:sale.lines)for(Flower fl:flowers)if(fl.name.equalsIgnoreCase(line.name)){int before=fl.stock;fl.stock-=line.qty;StockLog log=new StockLog();log.type="Penjualan";log.name=fl.name;log.date=sale.date;log.reason="Penjualan "+sale.payment;log.quantity=line.qty;log.before=before;log.after=fl.stock;stockLogs.add(log);break;}
+                if(pi>0)for(int i=0;i<4;i++)for(Supply sp:supplies)if(sp.name.equalsIgnoreCase(recipeNames[pi-1][i])){int before=sp.stock;sp.stock-=recipeQty[pi-1][i];StockLog log=new StockLog();log.type="Pemakaian Kemasan";log.name=sp.name;log.date=sale.date;log.reason=sale.packaging;log.quantity=recipeQty[pi-1][i];log.before=before;log.after=sp.stock;stockLogs.add(log);break;}
                 sales.add(sale);saveData();renderContent();toast("Penjualan tersimpan. Stok bunga dan supplies telah diperbarui.");
             }catch(Exception e){toast("Penjualan belum disimpan. Periksa item, jumlah, harga, dan kecukupan stok.");}
         }).show();
@@ -290,12 +290,12 @@ public class MainActivity extends Activity {
                         Flower fl=null;for(Flower x:flowers)if(x.name.equalsIgnoreCase(line.name)){fl=x;break;}
                         double allocated=totalValue==0?0.0:((double)extra*(line.qty*line.price)/totalValue);
                         double unitCost=line.price+(allocated/line.qty);
-                        fl.cost=((fl.stock*fl.cost)+(line.qty*unitCost))/(fl.stock+line.qty);
-                        fl.stock+=line.qty;
+                        int before=fl.stock;fl.cost=((fl.stock*fl.cost)+(line.qty*unitCost))/(fl.stock+line.qty);
+                        fl.stock+=line.qty;StockLog log=new StockLog();log.type="Pembelian Bunga";log.name=fl.name;log.date=pur.date;log.reason="Supplier: "+pur.supplier;log.quantity=line.qty;log.before=before;log.after=fl.stock;stockLogs.add(log);
                     }else{
                         Supply sp=null;for(Supply x:supplies)if(x.name.equalsIgnoreCase(line.name)){sp=x;break;}
-                        sp.cost=((sp.stock*sp.cost)+(line.qty*line.price))/(sp.stock+line.qty);
-                        sp.stock+=line.qty;
+                        int before=sp.stock;sp.cost=((sp.stock*sp.cost)+(line.qty*line.price))/(sp.stock+line.qty);
+                        sp.stock+=line.qty;StockLog log=new StockLog();log.type="Pembelian Supplies";log.name=sp.name;log.date=pur.date;log.reason="Supplier: "+pur.supplier;log.quantity=line.qty;log.before=before;log.after=sp.stock;stockLogs.add(log);
                     }
                 }
                 if(!suppliers.contains(sup))suppliers.add(sup);
