@@ -29,6 +29,7 @@ public class MainActivity extends Activity {
     private final ArrayList<Sale> sales=new ArrayList<>();
     private final ArrayList<StockLog> stockLogs=new ArrayList<>();
     private final ArrayList<String> suppliers=new ArrayList<>();
+    private final ArrayList<Expense> expenses=new ArrayList<>();
     private final String[] packNames={"Tanpa Kemasan","Small Packaging","Medium Packaging","Large Packaging"};
     private final int[] packPrices={0,5000,10000,15000};
     private final String[][] recipeNames={{"Kertas wrap","Stiker","Pita","Plastik Packing"},{"Kertas wrap","Stiker","Pita","Plastik Packing"},{"Kertas wrap","Stiker","Pita","Plastik Packing"}};
@@ -41,6 +42,7 @@ public class MainActivity extends Activity {
     private static class SaleLine { String name; int qty,price; double hpp; SaleLine(String n,int q,int p,double h){name=n;qty=q;price=p;hpp=h;} }
     private static class Sale { String date,payment,packaging; int packagingPrice; double packagingHpp; ArrayList<SaleLine> lines=new ArrayList<>(); }
     private static class StockLog { String type,name,date,reason; int quantity,before,after; }
+    private static class Expense { String date,category,description,payment; int amount; }
 
     @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("daily_bloom_local",MODE_PRIVATE);localDatabase=new LocalDatabase(this);loadData();getWindow().setStatusBarColor(navy);getWindow().setNavigationBarColor(navy);showApp();}
     private void showApp(){
@@ -57,7 +59,7 @@ public class MainActivity extends Activity {
         TextView foot=text("DAILY BLOOM • Data tersimpan di perangkat ini",10,Color.GRAY);foot.setGravity(Gravity.CENTER);foot.setPadding(0,dp(22),0,0);page.addView(foot);
         setContentView(scroll);
     }
-    private void renderContent(){content.removeAllViews();switch(currentMenu){case "Dashboard":renderDashboard();break;case "Stok":renderStock();break;case "Pembelian":renderPurchases();break;case "Penjualan":renderSales();break;case "Pengaturan":heading("Pengaturan");card(text("DAILY BLOOM • Fresh Blue • Mode offline",13,navy));card(text("Data tersimpan di perangkat ini. Backup dan akun karyawan akan ditambahkan pada tahap berikutnya.",12,ink));break;default:heading(currentMenu);card(text("Fitur "+currentMenu+" akan diaktifkan pada tahap berikutnya.",14,ink));}}
+    private void renderContent(){content.removeAllViews();switch(currentMenu){case "Dashboard":renderDashboard();break;case "Stok":renderStock();break;case "Pembelian":renderPurchases();break;case "Penjualan":renderSales();break;case "Laporan":renderReports();break;case "Pengaturan":heading("Pengaturan");card(text("DAILY BLOOM • Fresh Blue • Mode offline",13,navy));card(text("Data tersimpan di perangkat ini. Backup dan akun karyawan akan ditambahkan pada tahap berikutnya.",12,ink));break;default:heading(currentMenu);card(text("Fitur "+currentMenu+" akan diaktifkan pada tahap berikutnya.",14,ink));}}
     private void renderDashboard(){heading("Dashboard");metric("Jenis bunga",String.valueOf(flowers.size()));int total=0;for(Flower f:flowers)total+=f.stock;metric("Total stok bunga",total+" tangkai");metric("Jenis supplies",String.valueOf(supplies.size()));int low=0;for(Flower f:flowers)if(f.stock<=f.minimumStock)low++;for(Supply x:supplies)if(x.stock<=x.minimumStock)low++;metric("Stok mencapai batas minimum",String.valueOf(low));metric("Transaksi pembelian",String.valueOf(purchases.size()));card(text("Pembelian yang dikonfirmasi akan otomatis menambah stok dan memperbarui HPP rata-rata.",12,navy));}
     private void renderStock(){
         heading("Stok Bunga");
@@ -102,6 +104,23 @@ public class MainActivity extends Activity {
                 if(pi>0)for(int i=0;i<4;i++)for(Supply sp:supplies)if(sp.name.equalsIgnoreCase(recipeNames[pi-1][i])){sp.stock-=recipeQty[pi-1][i];break;}
                 sales.add(sale);saveData();renderContent();toast("Penjualan tersimpan. Stok bunga dan supplies telah diperbarui.");
             }catch(Exception e){toast("Penjualan belum disimpan. Periksa item, jumlah, harga, dan kecukupan stok.");}
+        }).show();
+    }
+    private void renderReports(){
+        heading("Laporan & Pengeluaran");
+        int total=0;for(Expense e:expenses)total+=e.amount;
+        metric("Total pengeluaran",rupiah(total));
+        Button add=button("+ Catat pengeluaran",true);content.addView(add,match());add.setOnClickListener(v->showExpenseDialog());
+        if(expenses.isEmpty())card(text("Belum ada pengeluaran yang dicatat.",13,ink));
+        for(int i=expenses.size()-1;i>=0;i--){Expense e=expenses.get(i);LinearLayout box=panel();TextView h=text(e.category+" • "+rupiah(e.amount),14,navy);h.setTypeface(null,Typeface.BOLD);box.addView(h);box.addView(text(e.date+" • "+e.payment,11,blue));box.addView(text(e.description,12,ink));}
+    }
+    private void showExpenseDialog(){
+        LinearLayout f=form();Spinner category=new Spinner(this);String[] categories={"Listrik","Internet","Gaji","Transportasi","Kebersihan","Lain-lain"};category.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,categories));
+        EditText description=field("Keterangan pengeluaran","",false),amount=field("Nominal (Rp)","",true);Spinner payment=new Spinner(this);payment.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Cash","QRIS"}));
+        f.addView(category);f.addView(description);f.addView(amount);f.addView(payment);
+        new AlertDialog.Builder(this).setTitle("Catat pengeluaran").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
+            try{String note=description.getText().toString().trim();int value=num(amount);if(note.isEmpty()||value<=0)throw new Exception();Expense e=new Expense();e.date=java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());e.category=category.getSelectedItem().toString();e.description=note;e.amount=value;e.payment=payment.getSelectedItem().toString();expenses.add(e);saveData();renderContent();toast("Pengeluaran berhasil dicatat.");}
+            catch(Exception ex){toast("Isi keterangan dan nominal yang benar.");}
         }).show();
     }
     private void renderPurchases(){
@@ -263,6 +282,7 @@ public class MainActivity extends Activity {
                     JSONObject o=a.getJSONObject(i);
                     Supply loaded=new Supply(o.optString("name"),o.optInt("stock"),o.optDouble("cost"));loaded.minimumStock=o.optInt("minimumStock",0);supplies.add(loaded);
                 }
+                a=root.optJSONArray("expenses");if(a!=null)for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);Expense e=new Expense();e.date=o.optString("date");e.category=o.optString("category");e.description=o.optString("description");e.amount=o.optInt("amount");e.payment=o.optString("payment");expenses.add(e);}
                 a=root.optJSONArray("suppliers");if(a!=null)for(int i=0;i<a.length();i++){String n=a.optString(i).trim();if(!n.isEmpty()&&!suppliers.contains(n))suppliers.add(n);}
                 a=root.optJSONArray("stockLogs");if(a!=null)for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);StockLog z=new StockLog();z.type=o.optString("type");z.name=o.optString("name");z.date=o.optString("date");z.reason=o.optString("reason");z.quantity=o.optInt("quantity");z.before=o.optInt("before");z.after=o.optInt("after");stockLogs.add(z);}
                 a=root.optJSONArray("sales");
@@ -298,7 +318,7 @@ public class MainActivity extends Activity {
         }
         if(changed||prefs.getString("db","").isEmpty())saveData();
     }
-    private void saveData(){try{JSONObject root=new JSONObject();JSONArray a=new JSONArray();for(Flower f:flowers){JSONObject o=new JSONObject();o.put("name",f.name);o.put("price",f.price);o.put("stock",f.stock);o.put("cost",f.cost);o.put("minimumStock",f.minimumStock);a.put(o);}root.put("flowers",a);a=new JSONArray();for(Supply s:supplies){JSONObject o=new JSONObject();o.put("name",s.name);o.put("stock",s.stock);o.put("cost",s.cost);o.put("minimumStock",s.minimumStock);a.put(o);}root.put("supplies",a);a=new JSONArray();for(Purchase p:purchases){JSONObject o=new JSONObject();o.put("type",p.type);o.put("supplier",p.supplier);o.put("date",p.date);o.put("status",p.status);o.put("packing",p.packing);o.put("ongkir",p.ongkir);o.put("parkir",p.parkir);o.put("kargo",p.kargo);o.put("other",p.other);JSONArray ls=new JSONArray();for(Line l:p.lines){JSONObject z=new JSONObject();z.put("name",l.name);z.put("qty",l.qty);z.put("price",l.price);ls.put(z);}o.put("lines",ls);a.put(o);}root.put("purchases",a);a=new JSONArray();for(Sale z:sales){JSONObject o=new JSONObject();o.put("date",z.date);o.put("payment",z.payment);o.put("packaging",z.packaging);o.put("packagingPrice",z.packagingPrice);o.put("packagingHpp",z.packagingHpp);JSONArray ls=new JSONArray();for(SaleLine l:z.lines){JSONObject q=new JSONObject();q.put("name",l.name);q.put("qty",l.qty);q.put("price",l.price);q.put("hpp",l.hpp);ls.put(q);}o.put("lines",ls);a.put(o);}root.put("sales",a);a=new JSONArray();for(StockLog z:stockLogs){JSONObject o=new JSONObject();o.put("type",z.type);o.put("name",z.name);o.put("date",z.date);o.put("reason",z.reason);o.put("quantity",z.quantity);o.put("before",z.before);o.put("after",z.after);a.put(o);}root.put("stockLogs",a);a=new JSONArray();for(String n:suppliers)a.put(n);root.put("suppliers",a);String payload=root.toString();boolean stored=localDatabase.writeState(payload);prefs.edit().putString("db",payload).apply();if(!stored)toast("Peringatan: penyimpanan database lokal gagal.");}catch(Exception ignored){toast("Data belum berhasil disimpan. Silakan coba lagi.");}}
+    private void saveData(){try{JSONObject root=new JSONObject();JSONArray a=new JSONArray();for(Flower f:flowers){JSONObject o=new JSONObject();o.put("name",f.name);o.put("price",f.price);o.put("stock",f.stock);o.put("cost",f.cost);o.put("minimumStock",f.minimumStock);a.put(o);}root.put("flowers",a);a=new JSONArray();for(Supply s:supplies){JSONObject o=new JSONObject();o.put("name",s.name);o.put("stock",s.stock);o.put("cost",s.cost);o.put("minimumStock",s.minimumStock);a.put(o);}root.put("supplies",a);a=new JSONArray();for(Purchase p:purchases){JSONObject o=new JSONObject();o.put("type",p.type);o.put("supplier",p.supplier);o.put("date",p.date);o.put("status",p.status);o.put("packing",p.packing);o.put("ongkir",p.ongkir);o.put("parkir",p.parkir);o.put("kargo",p.kargo);o.put("other",p.other);JSONArray ls=new JSONArray();for(Line l:p.lines){JSONObject z=new JSONObject();z.put("name",l.name);z.put("qty",l.qty);z.put("price",l.price);ls.put(z);}o.put("lines",ls);a.put(o);}root.put("purchases",a);a=new JSONArray();for(Sale z:sales){JSONObject o=new JSONObject();o.put("date",z.date);o.put("payment",z.payment);o.put("packaging",z.packaging);o.put("packagingPrice",z.packagingPrice);o.put("packagingHpp",z.packagingHpp);JSONArray ls=new JSONArray();for(SaleLine l:z.lines){JSONObject q=new JSONObject();q.put("name",l.name);q.put("qty",l.qty);q.put("price",l.price);q.put("hpp",l.hpp);ls.put(q);}o.put("lines",ls);a.put(o);}root.put("sales",a);a=new JSONArray();for(StockLog z:stockLogs){JSONObject o=new JSONObject();o.put("type",z.type);o.put("name",z.name);o.put("date",z.date);o.put("reason",z.reason);o.put("quantity",z.quantity);o.put("before",z.before);o.put("after",z.after);a.put(o);}root.put("stockLogs",a);a=new JSONArray();for(String n:suppliers)a.put(n);root.put("suppliers",a);a=new JSONArray();for(Expense e:expenses){JSONObject o=new JSONObject();o.put("date",e.date);o.put("category",e.category);o.put("description",e.description);o.put("amount",e.amount);o.put("payment",e.payment);a.put(o);}root.put("expenses",a);String payload=root.toString();boolean stored=localDatabase.writeState(payload);prefs.edit().putString("db",payload).apply();if(!stored)toast("Peringatan: penyimpanan database lokal gagal.");}catch(Exception ignored){toast("Data belum berhasil disimpan. Silakan coba lagi.");}}
     private LinearLayout form(){LinearLayout x=new LinearLayout(this);x.setOrientation(1);x.setPadding(dp(20),dp(4),dp(20),0);return x;}
     private EditText field(String hint,String value,boolean number){EditText e=new EditText(this);e.setSingleLine(true);e.setText(value);e.setHint(hint);if(number)e.setInputType(InputType.TYPE_CLASS_NUMBER);return e;}
     private void heading(String s){TextView t=text(s,21,navy);t.setTypeface(null,Typeface.BOLD);t.setPadding(0,0,0,dp(10));content.addView(t);}
