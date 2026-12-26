@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private final int navy=Color.rgb(24,48,78), blue=Color.rgb(105,145,190), ivory=Color.rgb(246,248,252), ink=Color.rgb(55,69,87);
+    private final int navy=Color.rgb(10,31,88), blue=Color.rgb(111,150,209), ivory=Color.rgb(247,242,236), ink=Color.rgb(198,211,232), surface=Color.rgb(20,43,98), surfaceAlt=Color.rgb(30,54,111), muted=Color.rgb(158,178,208);
     private LinearLayout page,content;
     private String currentMenu="Dashboard";
     private SharedPreferences prefs;
@@ -54,31 +54,31 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("daily_bloom_local",MODE_PRIVATE);localDatabase=new LocalDatabase(this);loadData();getWindow().setStatusBarColor(navy);getWindow().setNavigationBarColor(navy);showApp();}
     private void showApp(){
-        getWindow().setStatusBarColor(Color.rgb(246,248,252));
-        getWindow().setNavigationBarColor(Color.rgb(246,248,252));
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        getWindow().setStatusBarColor(Color.rgb(10,31,88));
+        getWindow().setNavigationBarColor(Color.rgb(10,31,88));
+        getWindow().getDecorView().setSystemUiVisibility(0);
         LinearLayout root=new LinearLayout(this);
         root.setOrientation(1);
-        root.setBackgroundColor(Color.rgb(246,248,252));
+        root.setBackgroundColor(Color.rgb(10,31,88));
         LinearLayout header=new LinearLayout(this);
         header.setOrientation(1);
         header.setPadding(dp(20),dp(18),dp(20),dp(18));
-        header.setBackgroundColor(Color.WHITE);
-        TextView brand=text("DAILY BLOOM",20,Color.rgb(24,48,78));
+        header.setBackgroundColor(navy);
+        TextView brand=text("DAILY BLOOM",20,ivory);
         brand.setTypeface(null,Typeface.BOLD);
         header.addView(brand);
-        TextView tagline=text("FLOWER SHOP MANAGEMENT",10,Color.rgb(112,145,184));
+        TextView tagline=text("FLOWER SHOP MANAGEMENT",10,Color.rgb(111,150,209));
         tagline.setLetterSpacing(0.12f);
         tagline.setPadding(0,dp(3),0,dp(14));
         header.addView(tagline);
         LinearLayout welcome=new LinearLayout(this);
         welcome.setOrientation(1);
         welcome.setPadding(dp(16),dp(14),dp(16),dp(14));
-        welcome.setBackground(round(Color.rgb(235,243,252),16));
-        TextView greeting=text("Selamat datang kembali",16,Color.rgb(24,48,78));
+        welcome.setBackground(round(Color.rgb(20,43,98),16));
+        TextView greeting=text("Selamat datang kembali",16,ivory);
         greeting.setTypeface(null,Typeface.BOLD);
         welcome.addView(greeting);
-        TextView desc=text("Kelola stok, pembelian, dan penjualan DAILY BLOOM dengan mudah.",12,Color.rgb(87,111,140));
+        TextView desc=text("Kelola stok, pembelian, dan penjualan DAILY BLOOM dengan mudah.",12,Color.rgb(198,211,232));
         desc.setPadding(0,dp(5),0,0);
         welcome.addView(desc);
         header.addView(welcome);
@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
         body.setOrientation(1);
         body.setPadding(dp(18),dp(16),dp(18),dp(24));
         scroll.addView(body);
-        TextView menuTitle=text("MENU UTAMA",11,Color.rgb(104,123,146));
+        TextView menuTitle=text("MENU UTAMA",11,Color.rgb(158,178,208));
         menuTitle.setTypeface(null,Typeface.BOLD);
         menuTitle.setLetterSpacing(0.10f);
         menuTitle.setPadding(0,0,0,dp(10));
@@ -110,21 +110,21 @@ public class MainActivity extends Activity {
                 tile.setOrientation(1);
                 tile.setGravity(Gravity.CENTER_VERTICAL);
                 tile.setPadding(dp(14),dp(13),dp(10),dp(13));
-                GradientDrawable bg=round(Color.WHITE,15);
-                bg.setStroke(dp(1),Color.rgb(230,236,244));
+                GradientDrawable bg=round(surface,15);
+                bg.setStroke(dp(1),Color.rgb(55,76,119));
                 tile.setBackground(bg);
-                TextView symbol=text(symbols[j],22,Color.rgb(91,133,184));
+                TextView symbol=text(symbols[j],22,Color.rgb(111,150,209));
                 symbol.setGravity(Gravity.CENTER);
                 LinearLayout iconWrap=new LinearLayout(this);
                 iconWrap.setGravity(Gravity.CENTER);
-                iconWrap.setBackground(round(Color.rgb(239,245,252),12));
+                iconWrap.setBackground(round(Color.rgb(30,54,111),12));
                 iconWrap.addView(symbol,new LinearLayout.LayoutParams(dp(40),dp(40)));
                 tile.addView(iconWrap,new LinearLayout.LayoutParams(dp(40),dp(40)));
-                TextView title=text(menu,14,Color.rgb(30,52,79));
+                TextView title=text(menu,14,Color.rgb(247,242,236));
                 title.setTypeface(null,Typeface.BOLD);
                 title.setPadding(0,dp(10),0,dp(2));
                 tile.addView(title);
-                tile.addView(text(labels[j],10,Color.rgb(123,139,158)));
+                tile.addView(text(labels[j],10,Color.rgb(174,190,215)));
                 LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-2,1);
                 if(j%2==0)tp.rightMargin=dp(6);else tp.leftMargin=dp(6);
                 row.addView(tile,tp);
@@ -137,7 +137,7 @@ public class MainActivity extends Activity {
         cp.topMargin=dp(12);
         body.addView(content,cp);
         renderContent();
-        TextView foot=text("DAILY BLOOM  •  Data tersimpan di perangkat ini",10,Color.rgb(145,157,173));
+        TextView foot=text("DAILY BLOOM  •  Data tersimpan di perangkat ini",10,Color.rgb(150,170,200));
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(0,dp(18),0,0);
         body.addView(foot);
@@ -147,7 +147,7 @@ public class MainActivity extends Activity {
     private void renderContent(){content.removeAllViews();switch(currentMenu){case "Dashboard":renderDashboard();break;case "Stok":renderStock();break;case "Pembelian":renderPurchases();break;case "Penjualan":renderSales();break;case "Laporan":renderReports();break;case "Pengaturan":renderSettings();break;default:heading(currentMenu);card(text("Fitur "+currentMenu+" akan diaktifkan pada tahap berikutnya.",14,ink));}}
     private void renderSettings(){
         heading("Pengaturan");
-        card(text("DAILY BLOOM • Fresh Blue • Mode offline",13,navy));
+        card(text("DAILY BLOOM • Deep Navy Dark Theme • Mode offline",13,ivory));
         card(text("Data utama tersimpan di perangkat ini. Buat backup secara berkala agar data tetap aman jika aplikasi dihapus atau perangkat bermasalah.",12,ink));
         Button pack=button("Atur harga kemasan",false);content.addView(pack,match());pack.setOnClickListener(v->showPackagingPrices());
         Button export=button("Buat backup data (JSON)",true);content.addView(export,match());export.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"DAILY_BLOOM_Backup.json");startActivityForResult(i,REQUEST_BACKUP_EXPORT);});
@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
         Spinner packaging=new Spinner(this);packaging.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,packNames));f.addView(packaging);
         TextView title=text("Daftar bunga terjual",14,navy);title.setTypeface(null,Typeface.BOLD);f.addView(title);
         LinearLayout rowsBox=new LinearLayout(this);rowsBox.setOrientation(1);f.addView(rowsBox);ArrayList<PurchaseRow> rows=new ArrayList<>();
-        Runnable addRow=()->{PurchaseRow row=new PurchaseRow();LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(8),dp(6),dp(8),dp(6));c.setBackground(round(Color.rgb(242,246,252),10));LinearLayout.LayoutParams cp=match();cp.bottomMargin=dp(6);rowsBox.addView(c,cp);row.name=autoField(flowerNames(),"Cari atau pilih bunga");row.qty=field("Jumlah tangkai","",true);row.price=field("Harga jual otomatis","",true);row.price.setFocusable(false);row.price.setClickable(false);c.addView(row.name);c.addView(row.qty);c.addView(row.price);TextView stockInfo=text("Pilih bunga untuk melihat stok tersedia.",11,blue);c.addView(stockInfo);row.name.setOnItemClickListener((parent,view,pos,id)->{Flower selected=findFlower(row.name.getText().toString());if(selected!=null){row.price.setText(String.valueOf(selected.price));stockInfo.setText("Stok tersedia: "+selected.stock+" tangkai");}else{row.price.setText("");stockInfo.setText("Pilih bunga untuk melihat stok tersedia.");}});row.name.setOnFocusChangeListener((v,has)->{if(has)row.name.showDropDown();});rows.add(row);};addRow.run();
+        Runnable addRow=()->{PurchaseRow row=new PurchaseRow();LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(8),dp(6),dp(8),dp(6));c.setBackground(round(Color.rgb(20,43,98),10));LinearLayout.LayoutParams cp=match();cp.bottomMargin=dp(6);rowsBox.addView(c,cp);row.name=autoField(flowerNames(),"Cari atau pilih bunga");row.qty=field("Jumlah tangkai","",true);row.price=field("Harga jual otomatis","",true);row.price.setFocusable(false);row.price.setClickable(false);c.addView(row.name);c.addView(row.qty);c.addView(row.price);TextView stockInfo=text("Pilih bunga untuk melihat stok tersedia.",11,blue);c.addView(stockInfo);row.name.setOnItemClickListener((parent,view,pos,id)->{Flower selected=findFlower(row.name.getText().toString());if(selected!=null){row.price.setText(String.valueOf(selected.price));stockInfo.setText("Stok tersedia: "+selected.stock+" tangkai");}else{row.price.setText("");stockInfo.setText("Pilih bunga untuk melihat stok tersedia.");}});row.name.setOnFocusChangeListener((v,has)->{if(has)row.name.showDropDown();});rows.add(row);};addRow.run();
         Button more=button("+ Tambah bunga",false);f.addView(more,match());more.setOnClickListener(v->addRow.run());
         ScrollView sc=new ScrollView(this);sc.addView(f);
         new AlertDialog.Builder(this).setTitle("Penjualan baru").setView(sc).setNegativeButton("Batal",null).setPositiveButton("Simpan penjualan",(d,w)->{
@@ -316,7 +316,7 @@ public class MainActivity extends Activity {
         ArrayList<PurchaseRow> rows=new ArrayList<>();
         Runnable addRow=()->{
             PurchaseRow row=new PurchaseRow();
-            LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(dp(10),dp(8),dp(10),dp(8));card.setBackground(round(Color.rgb(242,246,252),10));
+            LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(dp(10),dp(8),dp(10),dp(8));card.setBackground(round(Color.rgb(20,43,98),10));
             LinearLayout.LayoutParams cp=match();cp.bottomMargin=dp(8);rowsBox.addView(card,cp);
             row.name=autoField(type.getSelectedItemPosition()==0?flowerNames():supplyNames(),"Cari atau pilih item");
             row.qty=field("Jumlah unit / tangkai","",true);
@@ -386,7 +386,7 @@ public class MainActivity extends Activity {
     private ArrayList<String> supplyNames(){ArrayList<String> names=new ArrayList<>();for(Supply s:supplies)names.add(s.name);return names;}
     private Flower findFlower(String name){for(Flower f:flowers)if(f.name.equalsIgnoreCase(name.trim()))return f;return null;}
     private Supply findSupply(String name){for(Supply s:supplies)if(s.name.equalsIgnoreCase(name.trim()))return s;return null;}
-    private AutoCompleteTextView autoField(ArrayList<String> names,String hint){AutoCompleteTextView e=new AutoCompleteTextView(this);e.setSingleLine(true);e.setThreshold(0);e.setHint(hint);e.setTextSize(15);e.setTextColor(navy);e.setHintTextColor(Color.rgb(145,157,173));e.setPadding(dp(14),dp(12),dp(14),dp(12));e.setBackground(inputBackground());e.setMinHeight(dp(50));e.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_dropdown_item_1line,names));e.setOnFocusChangeListener((v,has)->{if(has)e.showDropDown();});return e;}
+    private AutoCompleteTextView autoField(ArrayList<String> names,String hint){AutoCompleteTextView e=new AutoCompleteTextView(this);e.setSingleLine(true);e.setThreshold(0);e.setHint(hint);e.setTextSize(15);e.setTextColor(ivory);e.setHintTextColor(Color.rgb(150,170,200));e.setPadding(dp(14),dp(12),dp(14),dp(12));e.setBackground(inputBackground());e.setMinHeight(dp(50));e.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_dropdown_item_1line,names));e.setOnFocusChangeListener((v,has)->{if(has)e.showDropDown();});return e;}
     private int num(EditText e){String s=e.getText().toString().trim().replace(".","").replaceAll("[^0-9]","");return s.isEmpty()?0:Integer.parseInt(s);}
     private String grouped(int value){return String.format(Locale.US,"%,d",value).replace(",",".");}
     private void loadData(){
@@ -453,14 +453,14 @@ public class MainActivity extends Activity {
     }
     private void saveData(){try{JSONObject root=new JSONObject();JSONArray a=new JSONArray();for(Flower f:flowers){JSONObject o=new JSONObject();o.put("name",f.name);o.put("price",f.price);o.put("stock",f.stock);o.put("cost",f.cost);o.put("minimumStock",f.minimumStock);a.put(o);}root.put("flowers",a);a=new JSONArray();for(Supply s:supplies){JSONObject o=new JSONObject();o.put("name",s.name);o.put("stock",s.stock);o.put("cost",s.cost);o.put("minimumStock",s.minimumStock);a.put(o);}root.put("supplies",a);a=new JSONArray();for(Purchase p:purchases){JSONObject o=new JSONObject();o.put("type",p.type);o.put("supplier",p.supplier);o.put("date",p.date);o.put("status",p.status);o.put("packing",p.packing);o.put("ongkir",p.ongkir);o.put("parkir",p.parkir);o.put("kargo",p.kargo);o.put("other",p.other);JSONArray ls=new JSONArray();for(Line l:p.lines){JSONObject z=new JSONObject();z.put("name",l.name);z.put("qty",l.qty);z.put("price",l.price);ls.put(z);}o.put("lines",ls);a.put(o);}root.put("purchases",a);a=new JSONArray();for(Sale z:sales){JSONObject o=new JSONObject();o.put("date",z.date);o.put("payment",z.payment);o.put("packaging",z.packaging);o.put("packagingPrice",z.packagingPrice);o.put("packagingHpp",z.packagingHpp);JSONArray ls=new JSONArray();for(SaleLine l:z.lines){JSONObject q=new JSONObject();q.put("name",l.name);q.put("qty",l.qty);q.put("price",l.price);q.put("hpp",l.hpp);ls.put(q);}o.put("lines",ls);a.put(o);}root.put("sales",a);a=new JSONArray();for(StockLog z:stockLogs){JSONObject o=new JSONObject();o.put("type",z.type);o.put("name",z.name);o.put("date",z.date);o.put("reason",z.reason);o.put("quantity",z.quantity);o.put("before",z.before);o.put("after",z.after);a.put(o);}root.put("stockLogs",a);a=new JSONArray();for(String n:suppliers)a.put(n);root.put("suppliers",a);a=new JSONArray();for(Expense e:expenses){JSONObject o=new JSONObject();o.put("date",e.date);o.put("category",e.category);o.put("description",e.description);o.put("amount",e.amount);o.put("payment",e.payment);a.put(o);}root.put("expenses",a);a=new JSONArray();for(int price:packPrices)a.put(price);root.put("packPrices",a);String payload=root.toString();boolean stored=localDatabase.writeState(payload);prefs.edit().putString("db",payload).apply();if(!stored)toast("Peringatan: penyimpanan database lokal gagal.");}catch(Exception ignored){toast("Data belum berhasil disimpan. Silakan coba lagi.");}}
     private LinearLayout form(){LinearLayout x=new LinearLayout(this);x.setOrientation(1);x.setPadding(dp(20),dp(4),dp(20),0);return x;}
-    private EditText field(String hint,String value,boolean number){EditText e=new EditText(this);e.setSingleLine(true);e.setText(value);e.setHint(hint);e.setTextSize(15);e.setTextColor(navy);e.setHintTextColor(Color.rgb(145,157,173));e.setPadding(dp(14),dp(11),dp(14),dp(11));e.setMinHeight(dp(50));e.setBackground(inputBackground());if(number){e.setInputType(InputType.TYPE_CLASS_NUMBER);e.addTextChangedListener(new TextWatcher(){private boolean formatting;public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){}public void afterTextChanged(Editable editable){if(formatting)return;String raw=editable.toString().replace(".","").replaceAll("[^0-9]","");if(raw.isEmpty())return;try{String formatted=String.format(Locale.US,"%,d",Long.parseLong(raw)).replace(",",".");if(!formatted.equals(editable.toString())){formatting=true;editable.replace(0,editable.length(),formatted);e.setSelection(formatted.length());formatting=false;}}catch(Exception ignored){}}});}LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(5);p.bottomMargin=dp(5);e.setLayoutParams(p);return e;}
-    private GradientDrawable inputBackground(){GradientDrawable d=round(Color.rgb(250,252,255),12);d.setStroke(dp(1),Color.rgb(222,231,242));return d;}
-    private void heading(String s){TextView t=text(s,21,navy);t.setTypeface(null,Typeface.BOLD);t.setPadding(0,0,0,dp(10));content.addView(t);}
-    private void metric(String l,String v){LinearLayout b=panel();b.addView(text(l,12,ink));TextView x=text(v,20,navy);x.setTypeface(null,Typeface.BOLD);b.addView(x);}
-    private LinearLayout panel(){LinearLayout b=new LinearLayout(this);b.setOrientation(1);b.setPadding(dp(14),dp(12),dp(14),dp(12));b.setBackground(round(Color.WHITE,14));LinearLayout.LayoutParams p=match();p.bottomMargin=dp(8);content.addView(b,p);return b;}
+    private EditText field(String hint,String value,boolean number){EditText e=new EditText(this);e.setSingleLine(true);e.setText(value);e.setHint(hint);e.setTextSize(15);e.setTextColor(ivory);e.setHintTextColor(Color.rgb(150,170,200));e.setPadding(dp(14),dp(11),dp(14),dp(11));e.setMinHeight(dp(50));e.setBackground(inputBackground());if(number){e.setInputType(InputType.TYPE_CLASS_NUMBER);e.addTextChangedListener(new TextWatcher(){private boolean formatting;public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){}public void afterTextChanged(Editable editable){if(formatting)return;String raw=editable.toString().replace(".","").replaceAll("[^0-9]","");if(raw.isEmpty())return;try{String formatted=String.format(Locale.US,"%,d",Long.parseLong(raw)).replace(",",".");if(!formatted.equals(editable.toString())){formatting=true;editable.replace(0,editable.length(),formatted);e.setSelection(formatted.length());formatting=false;}}catch(Exception ignored){}}});}LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(5);p.bottomMargin=dp(5);e.setLayoutParams(p);return e;}
+    private GradientDrawable inputBackground(){GradientDrawable d=round(surfaceAlt,12);d.setStroke(dp(1),Color.rgb(76,100,150));return d;}
+    private void heading(String s){TextView t=text(s,21,ivory);t.setTypeface(null,Typeface.BOLD);t.setPadding(0,0,0,dp(10));content.addView(t);}
+    private void metric(String l,String v){LinearLayout b=panel();b.addView(text(l,12,ink));TextView x=text(v,20,blue);x.setTypeface(null,Typeface.BOLD);b.addView(x);}
+    private LinearLayout panel(){LinearLayout b=new LinearLayout(this);b.setOrientation(1);b.setPadding(dp(14),dp(12),dp(14),dp(12));b.setBackground(round(surface,14));LinearLayout.LayoutParams p=match();p.bottomMargin=dp(8);content.addView(b,p);return b;}
     private void card(TextView t){LinearLayout b=panel();b.addView(t);}
     private TextView text(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);return t;}
-    private Button button(String s,boolean primary){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(13);b.setTextColor(primary?Color.WHITE:navy);b.setBackground(round(primary?navy:Color.rgb(235,243,252),12));return b;}
+    private Button button(String s,boolean primary){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(13);b.setTextColor(primary?navy:ivory);b.setBackground(round(primary?blue:surfaceAlt,12));return b;}
     private GradientDrawable round(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));return d;}
     private LinearLayout.LayoutParams match(){return new LinearLayout.LayoutParams(-1,-2);}
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
