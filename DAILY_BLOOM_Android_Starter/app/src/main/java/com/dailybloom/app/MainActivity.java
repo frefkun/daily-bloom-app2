@@ -82,8 +82,10 @@ public class MainActivity extends Activity {
         ScrollView sc=new ScrollView(this);sc.addView(f);
         new AlertDialog.Builder(this).setTitle("Penjualan baru").setView(sc).setNegativeButton("Batal",null).setPositiveButton("Simpan penjualan",(d,w)->{
             try{Sale sale=new Sale();sale.date=java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());sale.payment=payment.getSelectedItem().toString();int pi=packaging.getSelectedItemPosition();sale.packaging=packNames[pi];sale.packagingPrice=packPrices[pi];
-                for(PurchaseRow row:rows){String name=row.name.getText().toString().trim();int q=num(row.qty),pr=num(row.price);if(name.isEmpty()||q<=0||pr<=0)throw new Exception();Flower fl=null;for(Flower x:flowers)if(x.name.equalsIgnoreCase(name)){fl=x;break;}if(fl==null||fl.stock<q)throw new Exception();sale.lines.add(new SaleLine(fl.name,q,pr,fl.cost));}
+                for(PurchaseRow row:rows){String name=row.name.getText().toString().trim();int q=num(row.qty),pr=num(row.price);if(name.isEmpty()||q<=0||pr<=0)throw new Exception();Flower fl=null;for(Flower x:flowers)if(x.name.equalsIgnoreCase(name)){fl=x;break;}if(fl==null)throw new Exception();sale.lines.add(new SaleLine(fl.name,q,pr,fl.cost));}
                 if(sale.lines.isEmpty())throw new Exception();
+                // Validate combined quantities per flower, including duplicate lines.
+                for(Flower fl:flowers){int requested=0;for(SaleLine line:sale.lines)if(line.name.equalsIgnoreCase(fl.name))requested+=line.qty;if(requested>fl.stock)throw new Exception();}
                 if(pi>0){for(int i=0;i<4;i++){Supply sp=null;for(Supply x:supplies)if(x.name.equalsIgnoreCase(recipeNames[pi-1][i])){sp=x;break;}int need=recipeQty[pi-1][i];if(sp==null||sp.stock<need)throw new Exception();sale.packagingHpp+=need*sp.cost;}}
                 for(SaleLine line:sale.lines)for(Flower fl:flowers)if(fl.name.equalsIgnoreCase(line.name)){fl.stock-=line.qty;break;}
                 if(pi>0)for(int i=0;i<4;i++)for(Supply sp:supplies)if(sp.name.equalsIgnoreCase(recipeNames[pi-1][i])){sp.stock-=recipeQty[pi-1][i];break;}
