@@ -122,16 +122,20 @@ public class MainActivity extends Activity {
                 }
                 if(isFlower&&extra>0&&totalValue<=0)throw new Exception();
                 for(Line line:pur.lines){
+                    boolean found=false;
+                    if(isFlower){for(Flower x:flowers)if(x.name.equalsIgnoreCase(line.name)){found=true;break;}}
+                    else{for(Supply x:supplies)if(x.name.equalsIgnoreCase(line.name)){found=true;break;}}
+                    if(!found)throw new Exception();
+                }
+                for(Line line:pur.lines){
                     if(isFlower){
                         Flower fl=null;for(Flower x:flowers)if(x.name.equalsIgnoreCase(line.name)){fl=x;break;}
-                        if(fl==null)throw new Exception();
                         double allocated=totalValue==0?0.0:((double)extra*(line.qty*line.price)/totalValue);
                         double unitCost=line.price+(allocated/line.qty);
                         fl.cost=((fl.stock*fl.cost)+(line.qty*unitCost))/(fl.stock+line.qty);
                         fl.stock+=line.qty;
                     }else{
                         Supply sp=null;for(Supply x:supplies)if(x.name.equalsIgnoreCase(line.name)){sp=x;break;}
-                        if(sp==null)throw new Exception();
                         sp.cost=((sp.stock*sp.cost)+(line.qty*line.price))/(sp.stock+line.qty);
                         sp.stock+=line.qty;
                     }
