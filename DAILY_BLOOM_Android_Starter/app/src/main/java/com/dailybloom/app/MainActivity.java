@@ -77,12 +77,12 @@ public class MainActivity extends Activity {
         Spinner packaging=new Spinner(this);packaging.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,packNames));f.addView(packaging);
         TextView title=text("Daftar bunga terjual",14,navy);title.setTypeface(null,Typeface.BOLD);f.addView(title);
         LinearLayout rowsBox=new LinearLayout(this);rowsBox.setOrientation(1);f.addView(rowsBox);ArrayList<PurchaseRow> rows=new ArrayList<>();
-        Runnable addRow=()->{PurchaseRow row=new PurchaseRow();LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(8),dp(6),dp(8),dp(6));c.setBackground(round(Color.rgb(242,246,252),10));LinearLayout.LayoutParams cp=match();cp.bottomMargin=dp(6);rowsBox.addView(c,cp);row.name=field("Nama bunga sesuai master","",false);row.qty=field("Jumlah tangkai","",true);row.price=field("Harga jual per tangkai (Rp)","",true);c.addView(row.name);c.addView(row.qty);c.addView(row.price);rows.add(row);};addRow.run();
+        Runnable addRow=()->{PurchaseRow row=new PurchaseRow();LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(8),dp(6),dp(8),dp(6));c.setBackground(round(Color.rgb(242,246,252),10));LinearLayout.LayoutParams cp=match();cp.bottomMargin=dp(6);rowsBox.addView(c,cp);row.name=autoField(flowerNames(),"Cari atau pilih bunga");row.qty=field("Jumlah tangkai","",true);row.price=field("Harga jual per tangkai (Rp)","",true);c.addView(row.name);TextView stockInfo=text("Pilih bunga untuk melihat stok tersedia.",11,blue);c.addView(stockInfo);row.name.setOnItemClickListener((parent,view,pos,id)->{Flower selected=findFlower(row.name.getText().toString());stockInfo.setText(selected==null?"":("Stok tersedia: "+selected.stock+" tangkai"));});row.name.setOnFocusChangeListener((v,has)->{if(has)row.name.showDropDown();});rows.add(row);};addRow.run();
         Button more=button("+ Tambah bunga",false);f.addView(more,match());more.setOnClickListener(v->addRow.run());
         ScrollView sc=new ScrollView(this);sc.addView(f);
         new AlertDialog.Builder(this).setTitle("Penjualan baru").setView(sc).setNegativeButton("Batal",null).setPositiveButton("Simpan penjualan",(d,w)->{
             try{Sale sale=new Sale();sale.date=java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());sale.payment=payment.getSelectedItem().toString();int pi=packaging.getSelectedItemPosition();sale.packaging=packNames[pi];sale.packagingPrice=packPrices[pi];
-                for(PurchaseRow row:rows){String name=row.name.getText().toString().trim();int q=num(row.qty),pr=num(row.price);if(name.isEmpty()||q<=0||pr<=0)throw new Exception();Flower fl=null;for(Flower x:flowers)if(x.name.equalsIgnoreCase(name)){fl=x;break;}if(fl==null)throw new Exception();sale.lines.add(new SaleLine(fl.name,q,pr,fl.cost));}
+                for(PurchaseRow row:rows){String name=row.name.getText().toString().trim();int q=num(row.qty),pr=num(row.price);if(name.isEmpty()||q<=0||pr<=0)throw new Exception();Flower fl=findFlower(name);if(fl==null)throw new Exception();name=fl.name;sale.lines.add(new SaleLine(fl.name,q,pr,fl.cost));}
                 if(sale.lines.isEmpty())throw new Exception();
                 // Validate combined quantities per flower, including duplicate lines.
                 for(Flower fl:flowers){int requested=0;for(SaleLine line:sale.lines)if(line.name.equalsIgnoreCase(fl.name))requested+=line.qty;if(requested>fl.stock)throw new Exception();}
@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
     }
     private void showFlowerDialog(int index){boolean edit=index>=0;Flower old=edit?flowers.get(index):null;LinearLayout f=form();EditText n=field("Nama bunga",edit?old.name:"",false),p=field("Harga jual per tangkai (Rp)",edit?String.valueOf(old.price):"",true);f.addView(n);f.addView(p);new AlertDialog.Builder(this).setTitle(edit?"Edit bunga":"Tambah bunga").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{try{String name=n.getText().toString().trim();int price=Integer.parseInt(p.getText().toString().trim());if(name.isEmpty()||price<0)throw new Exception();if(edit){old.name=name;old.price=price;}else flowers.add(new Flower(name,price,0,0));saveData();renderContent();}catch(Exception e){toast("Periksa nama dan harga bunga.");}}).show();}
     private void showSupplyDialog(int index){boolean edit=index>=0;Supply old=edit?supplies.get(index):null;LinearLayout f=form();EditText n=field("Nama supplies",edit?old.name:"",false);f.addView(n);new AlertDialog.Builder(this).setTitle(edit?"Edit supplies":"Tambah supplies").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{String name=n.getText().toString().trim();if(name.isEmpty()){toast("Nama supplies harus diisi.");return;}if(edit)old.name=name;else supplies.add(new Supply(name,0,0));saveData();renderContent();}).show();}
-    private static class PurchaseRow { EditText name,qty,price; }
+    private static class PurchaseRow { AutoCompleteTextView name; EditText qty,price; }
     private void showPurchaseDialog(){
         if(flowers.isEmpty()&&supplies.isEmpty()){toast("Tambahkan master bunga atau supplies terlebih dahulu di menu Stok.");return;}
         LinearLayout form=form();
@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
         type.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
             public void onNothingSelected(android.widget.AdapterView<?> a){}
             public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){
-                boolean flower=pos==0;costLabel.setVisibility(flower?View.VISIBLE:View.GONE);
+                boolean flower=pos==0;for(PurchaseRow row:rows){row.name.setAdapter(new ArrayAdapter<String>(MainActivity.this,android.R.layout.simple_dropdown_item_1line,flower?flowerNames():supplyNames()));row.name.setText("",false);}costLabel.setVisibility(flower?View.VISIBLE:View.GONE);
                 packing.setVisibility(flower?View.VISIBLE:View.GONE);ongkir.setVisibility(flower?View.VISIBLE:View.GONE);
                 parkir.setVisibility(flower?View.VISIBLE:View.GONE);kargo.setVisibility(flower?View.VISIBLE:View.GONE);other.setVisibility(flower?View.VISIBLE:View.GONE);
             }
@@ -180,7 +180,7 @@ public class MainActivity extends Activity {
             }catch(Exception e){toast("Data belum valid. Pastikan semua item terdaftar di Stok dan jumlah/harga benar.");}
         }).show();
     }
-    private int num(EditText e){String s=e.getText().toString().trim();return s.isEmpty()?0:Integer.parseInt(s);}
+    private ArrayList<String> flowerNames(){ArrayList<String> names=new ArrayList<>();for(Flower f:flowers)names.add(f.name);return names;}\n    private ArrayList<String> supplyNames(){ArrayList<String> names=new ArrayList<>();for(Supply s:supplies)names.add(s.name);return names;}\n    private Flower findFlower(String name){for(Flower f:flowers)if(f.name.equalsIgnoreCase(name.trim()))return f;return null;}\n    private Supply findSupply(String name){for(Supply s:supplies)if(s.name.equalsIgnoreCase(name.trim()))return s;return null;}\n    private AutoCompleteTextView autoField(ArrayList<String> names,String hint){AutoCompleteTextView e=new AutoCompleteTextView(this);e.setSingleLine(true);e.setThreshold(0);e.setHint(hint);e.setTextSize(16);e.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_dropdown_item_1line,names));e.setOnFocusChangeListener((v,has)->{if(has)e.showDropDown();});return e;}\n    private int num(EditText e){String s=e.getText().toString().trim();return s.isEmpty()?0:Integer.parseInt(s);}
     private void loadData(){
         try{
             String saved=prefs.getString("db","");
