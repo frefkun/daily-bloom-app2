@@ -145,7 +145,60 @@ public class MainActivity extends Activity {
         }).show();
     }
     private int num(EditText e){String s=e.getText().toString().trim();return s.isEmpty()?0:Integer.parseInt(s);}
-    private void loadData(){try{String saved=prefs.getString("db","");if(saved.isEmpty()){JSONArray legacy=new JSONArray(prefs.getString("flowers","[]"));for(int i=0;i<legacy.length();i++){JSONObject o=legacy.getJSONObject(i);flowers.add(new Flower(o.optString("name"),o.optInt("price"),0,0));}return;}JSONObject root=new JSONObject(saved);JSONArray a=root.optJSONArray("flowers");if(a!=null)for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);flowers.add(new Flower(o.optString("name"),o.optInt("price"),o.optInt("stock"),o.optDouble("cost")));}a=root.optJSONArray("supplies");if(a!=null)for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);supplies.add(new Supply(o.optString("name"),o.optInt("stock"),o.optDouble("cost")));}a=root.optJSONArray("purchases");if(a!=null)for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);Purchase p=new Purchase();p.type=o.optString("type");p.supplier=o.optString("supplier");p.date=o.optString("date");p.status=o.optString("status");p.packing=o.optInt("packing");p.ongkir=o.optInt("ongkir");p.parkir=o.optInt("parkir");p.kargo=o.optInt("kargo");p.other=o.optInt("other");JSONArray ls=o.optJSONArray("lines");if(ls!=null)for(int j=0;j<ls.length();j++){JSONObject l=ls.getJSONObject(j);p.lines.add(new Line(l.optString("name"),l.optInt("qty"),l.optInt("price")));}purchases.add(p);}}catch(Exception ignored){}}
+    private void loadData(){
+        try{
+            String saved=prefs.getString("db","");
+            if(saved.isEmpty()){
+                JSONArray legacy=new JSONArray(prefs.getString("flowers","[]"));
+                for(int i=0;i<legacy.length();i++){
+                    JSONObject o=legacy.getJSONObject(i);
+                    flowers.add(new Flower(o.optString("name"),o.optInt("price"),0,0));
+                }
+            }else{
+                JSONObject root=new JSONObject(saved);
+                JSONArray a=root.optJSONArray("flowers");
+                if(a!=null)for(int i=0;i<a.length();i++){
+                    JSONObject o=a.getJSONObject(i);
+                    flowers.add(new Flower(o.optString("name"),o.optInt("price"),o.optInt("stock"),o.optDouble("cost")));
+                }
+                a=root.optJSONArray("supplies");
+                if(a!=null)for(int i=0;i<a.length();i++){
+                    JSONObject o=a.getJSONObject(i);
+                    supplies.add(new Supply(o.optString("name"),o.optInt("stock"),o.optDouble("cost")));
+                }
+                a=root.optJSONArray("purchases");
+                if(a!=null)for(int i=0;i<a.length();i++){
+                    JSONObject o=a.getJSONObject(i);Purchase p=new Purchase();
+                    p.type=o.optString("type");p.supplier=o.optString("supplier");p.date=o.optString("date");p.status=o.optString("status");
+                    p.packing=o.optInt("packing");p.ongkir=o.optInt("ongkir");p.parkir=o.optInt("parkir");p.kargo=o.optInt("kargo");p.other=o.optInt("other");
+                    JSONArray ls=o.optJSONArray("lines");
+                    if(ls!=null)for(int j=0;j<ls.length();j++){JSONObject l=ls.getJSONObject(j);p.lines.add(new Line(l.optString("name"),l.optInt("qty"),l.optInt("price")));}
+                    purchases.add(p);
+                }
+            }
+        }catch(Exception ignored){}
+        boolean changed=false;
+        if(flowers.isEmpty()){
+            String[][] data={
+                {"Aster Kuning","10000"},{"Aster Orange","10000"},{"Aster Pink","10000"},{"Aster Putih","10000"},
+                {"Bunga Matahari","35000"},{"Fiji Kuning","10000"},{"Fiji Merah","10000"},{"Fiji Pink","10000"},{"Fiji Putih","10000"},
+                {"Pom Coklat","10000"},{"Pom Hijau","10000"},{"Pom Rafael","10000"},{"Pom Quinty","10000"},
+                {"Rose Candy","15000"},{"Rose Merah","15000"},{"Rose Orange","15000"},{"Rose Pink","15000"},{"Rose Pink Soft","15000"},{"Rose Putih","15000"},
+                {"Swan Kuning","10000"},{"Swan Putih","10000"},{"Chamomile","15000"},{"Mimosa","10000"},
+                {"Pikok Putih","8000"},{"Pikok Biru","8000"},{"Pikok Ungu","8000"},{"Solidago","10000"},{"Cemara","10000"},{"Ruskus","5000"}
+            };
+            for(String[] item:data)flowers.add(new Flower(item[0],Integer.parseInt(item[1]),0,0));
+            changed=true;
+        }
+        if(supplies.isEmpty()){
+            supplies.add(new Supply("Kertas wrap",0,0));
+            supplies.add(new Supply("Stiker",0,0));
+            supplies.add(new Supply("Pita",0,0));
+            supplies.add(new Supply("Plastik Packing",0,0));
+            changed=true;
+        }
+        if(changed||prefs.getString("db","").isEmpty())saveData();
+    }
     private void saveData(){try{JSONObject root=new JSONObject();JSONArray a=new JSONArray();for(Flower f:flowers){JSONObject o=new JSONObject();o.put("name",f.name);o.put("price",f.price);o.put("stock",f.stock);o.put("cost",f.cost);a.put(o);}root.put("flowers",a);a=new JSONArray();for(Supply s:supplies){JSONObject o=new JSONObject();o.put("name",s.name);o.put("stock",s.stock);o.put("cost",s.cost);a.put(o);}root.put("supplies",a);a=new JSONArray();for(Purchase p:purchases){JSONObject o=new JSONObject();o.put("type",p.type);o.put("supplier",p.supplier);o.put("date",p.date);o.put("status",p.status);o.put("packing",p.packing);o.put("ongkir",p.ongkir);o.put("parkir",p.parkir);o.put("kargo",p.kargo);o.put("other",p.other);JSONArray ls=new JSONArray();for(Line l:p.lines){JSONObject z=new JSONObject();z.put("name",l.name);z.put("qty",l.qty);z.put("price",l.price);ls.put(z);}o.put("lines",ls);a.put(o);}root.put("purchases",a);prefs.edit().putString("db",root.toString()).apply();}catch(Exception ignored){}}
     private LinearLayout form(){LinearLayout x=new LinearLayout(this);x.setOrientation(1);x.setPadding(dp(20),dp(4),dp(20),0);return x;}
     private EditText field(String hint,String value,boolean number){EditText e=new EditText(this);e.setSingleLine(true);e.setText(value);e.setHint(hint);if(number)e.setInputType(InputType.TYPE_CLASS_NUMBER);return e;}
