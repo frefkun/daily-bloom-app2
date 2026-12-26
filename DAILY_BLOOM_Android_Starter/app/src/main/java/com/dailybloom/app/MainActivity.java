@@ -66,33 +66,78 @@ public class MainActivity extends Activity {
     }
     private void showFlowerDialog(int index){boolean edit=index>=0;Flower old=edit?flowers.get(index):null;LinearLayout f=form();EditText n=field("Nama bunga",edit?old.name:"",false),p=field("Harga jual per tangkai (Rp)",edit?String.valueOf(old.price):"",true);f.addView(n);f.addView(p);new AlertDialog.Builder(this).setTitle(edit?"Edit bunga":"Tambah bunga").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{try{String name=n.getText().toString().trim();int price=Integer.parseInt(p.getText().toString().trim());if(name.isEmpty()||price<0)throw new Exception();if(edit){old.name=name;old.price=price;}else flowers.add(new Flower(name,price,0,0));saveData();renderContent();}catch(Exception e){toast("Periksa nama dan harga bunga.");}}).show();}
     private void showSupplyDialog(int index){boolean edit=index>=0;Supply old=edit?supplies.get(index):null;LinearLayout f=form();EditText n=field("Nama supplies",edit?old.name:"",false);f.addView(n);new AlertDialog.Builder(this).setTitle(edit?"Edit supplies":"Tambah supplies").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{String name=n.getText().toString().trim();if(name.isEmpty()){toast("Nama supplies harus diisi.");return;}if(edit)old.name=name;else supplies.add(new Supply(name,0,0));saveData();renderContent();}).show();}
+    private static class PurchaseRow { EditText name,qty,price; }
     private void showPurchaseDialog(){
         if(flowers.isEmpty()&&supplies.isEmpty()){toast("Tambahkan master bunga atau supplies terlebih dahulu di menu Stok.");return;}
-        LinearLayout f=form();
-        Spinner type=new Spinner(this);String[] types={"Bunga","Supplies"};type.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,types));f.addView(type);
-        EditText supplier=field("Nama supplier", "",false);f.addView(supplier);
-        EditText item=field("Nama item (sesuai master stok)", "",false);f.addView(item);
-        EditText qty=field("Jumlah unit", "",true);f.addView(qty);
-        EditText price=field("Harga beli per unit (Rp)", "",true);f.addView(price);
-        TextView costLabel=text("Biaya tambahan pembelian bunga (Rp)",13,navy);costLabel.setPadding(0,dp(10),0,dp(4));f.addView(costLabel);
-        EditText packing=field("Packing", "0",true),ongkir=field("Ongkir", "0",true),parkir=field("Parkir", "0",true),kargo=field("Kargo", "0",true),other=field("Lainnya", "0",true);
-        f.addView(packing);f.addView(ongkir);f.addView(parkir);f.addView(kargo);f.addView(other);
-        type.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> a){}public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){boolean flower=pos==0;costLabel.setVisibility(flower?View.VISIBLE:View.GONE);packing.setVisibility(flower?View.VISIBLE:View.GONE);ongkir.setVisibility(flower?View.VISIBLE:View.GONE);parkir.setVisibility(flower?View.VISIBLE:View.GONE);kargo.setVisibility(flower?View.VISIBLE:View.GONE);other.setVisibility(flower?View.VISIBLE:View.GONE);}});
-        new AlertDialog.Builder(this).setTitle("Pembelian baru").setView(f).setNegativeButton("Batal",null).setPositiveButton("Konfirmasi pembelian",(d,w)->{
+        LinearLayout form=form();
+        Spinner type=new Spinner(this);
+        type.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Bunga","Supplies"}));
+        form.addView(type);
+        EditText supplier=field("Nama supplier","",false);form.addView(supplier);
+        TextView itemsTitle=text("Daftar item pembelian",14,navy);itemsTitle.setTypeface(null,Typeface.BOLD);itemsTitle.setPadding(0,dp(12),0,dp(4));form.addView(itemsTitle);
+        LinearLayout rowsBox=new LinearLayout(this);rowsBox.setOrientation(1);form.addView(rowsBox);
+        ArrayList<PurchaseRow> rows=new ArrayList<>();
+        Runnable addRow=()->{
+            PurchaseRow row=new PurchaseRow();
+            LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(dp(10),dp(8),dp(10),dp(8));card.setBackground(round(Color.rgb(242,246,252),10));
+            LinearLayout.LayoutParams cp=match();cp.bottomMargin=dp(8);rowsBox.addView(card,cp);
+            row.name=field("Nama item (sesuai master stok)","",false);
+            row.qty=field("Jumlah unit / tangkai","",true);
+            row.price=field("Harga beli per unit (Rp)","",true);
+            card.addView(row.name);card.addView(row.qty);card.addView(row.price);
+            rows.add(row);
+        };
+        addRow.run();
+        Button addItem=button("+ Tambah item",false);form.addView(addItem,match());addItem.setOnClickListener(v->addRow.run());
+        TextView costLabel=text("Biaya tambahan pembelian bunga (dialokasikan otomatis)",12,navy);costLabel.setPadding(0,dp(12),0,dp(4));form.addView(costLabel);
+        EditText packing=field("Packing (Rp)","0",true),ongkir=field("Ongkir (Rp)","0",true),parkir=field("Parkir (Rp)","0",true),kargo=field("Kargo (Rp)","0",true),other=field("Lainnya (Rp)","0",true);
+        form.addView(packing);form.addView(ongkir);form.addView(parkir);form.addView(kargo);form.addView(other);
+        type.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(android.widget.AdapterView<?> a){}
+            public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){
+                boolean flower=pos==0;costLabel.setVisibility(flower?View.VISIBLE:View.GONE);
+                packing.setVisibility(flower?View.VISIBLE:View.GONE);ongkir.setVisibility(flower?View.VISIBLE:View.GONE);
+                parkir.setVisibility(flower?View.VISIBLE:View.GONE);kargo.setVisibility(flower?View.VISIBLE:View.GONE);other.setVisibility(flower?View.VISIBLE:View.GONE);
+            }
+        });
+        ScrollView scroller=new ScrollView(this);scroller.setFillViewport(false);scroller.addView(form);
+        new AlertDialog.Builder(this).setTitle("Pembelian baru").setView(scroller)
+        .setNegativeButton("Batal",null).setPositiveButton("Konfirmasi pembelian",(d,w)->{
             try{
-                String sup=supplier.getText().toString().trim(),name=item.getText().toString().trim();int q=Integer.parseInt(qty.getText().toString().trim()),pr=Integer.parseInt(price.getText().toString().trim());
-                if(sup.isEmpty()||name.isEmpty()||q<=0||pr<0)throw new Exception();
+                String sup=supplier.getText().toString().trim();
+                if(sup.isEmpty()||rows.isEmpty())throw new Exception();
                 boolean isFlower=type.getSelectedItemPosition()==0;
-                Flower fl=null;Supply sp=null;
-                if(isFlower){for(Flower x:flowers)if(x.name.equalsIgnoreCase(name))fl=x;if(fl==null)throw new Exception();}
-                else{for(Supply x:supplies)if(x.name.equalsIgnoreCase(name))sp=x;if(sp==null)throw new Exception();}
                 int c1=num(packing),c2=num(ongkir),c3=num(parkir),c4=num(kargo),c5=num(other);
-                if(!isFlower&&(c1+c2+c3+c4+c5)>0)throw new Exception();
-                Purchase pur=new Purchase();pur.type=isFlower?"Pembelian Bunga":"Pembelian Supplies";pur.supplier=sup;pur.date=java.text.DateFormat.getDateInstance().format(new java.util.Date());pur.status="Dikonfirmasi";pur.packing=c1;pur.ongkir=c2;pur.parkir=c3;pur.kargo=c4;pur.other=c5;pur.lines.add(new Line(name,q,pr));
-                if(isFlower){double extra=(double)(c1+c2+c3+c4+c5)/q;double newCost=((fl.stock*fl.cost)+(q*(pr+extra)))/(fl.stock+q);fl.stock+=q;fl.cost=newCost;}
-                else{sp.cost=((sp.stock*sp.cost)+(q*pr))/(sp.stock+q);sp.stock+=q;}
-                purchases.add(pur);saveData();renderContent();toast("Pembelian dikonfirmasi. Stok dan HPP diperbarui.");
-            }catch(Exception e){toast("Data belum valid. Pastikan item sudah terdaftar di Stok dan jumlah/harga benar.");}
+                int extra=c1+c2+c3+c4+c5;
+                if(!isFlower&&extra>0)throw new Exception();
+                Purchase pur=new Purchase();pur.type=isFlower?"Pembelian Bunga":"Pembelian Supplies";pur.supplier=sup;
+                pur.date=java.text.DateFormat.getDateInstance().format(new java.util.Date());pur.status="Dikonfirmasi";
+                pur.packing=c1;pur.ongkir=c2;pur.parkir=c3;pur.kargo=c4;pur.other=c5;
+                int totalValue=0;
+                for(PurchaseRow row:rows){
+                    String name=row.name.getText().toString().trim();
+                    int q=num(row.qty),pr=num(row.price);
+                    if(name.isEmpty()||q<=0||pr<0)throw new Exception();
+                    totalValue+=q*pr;pur.lines.add(new Line(name,q,pr));
+                }
+                if(isFlower&&extra>0&&totalValue<=0)throw new Exception();
+                for(Line line:pur.lines){
+                    if(isFlower){
+                        Flower fl=null;for(Flower x:flowers)if(x.name.equalsIgnoreCase(line.name)){fl=x;break;}
+                        if(fl==null)throw new Exception();
+                        double allocated=totalValue==0?0.0:((double)extra*(line.qty*line.price)/totalValue);
+                        double unitCost=line.price+(allocated/line.qty);
+                        fl.cost=((fl.stock*fl.cost)+(line.qty*unitCost))/(fl.stock+line.qty);
+                        fl.stock+=line.qty;
+                    }else{
+                        Supply sp=null;for(Supply x:supplies)if(x.name.equalsIgnoreCase(line.name)){sp=x;break;}
+                        if(sp==null)throw new Exception();
+                        sp.cost=((sp.stock*sp.cost)+(line.qty*line.price))/(sp.stock+line.qty);
+                        sp.stock+=line.qty;
+                    }
+                }
+                purchases.add(pur);saveData();renderContent();toast("Pembelian dikonfirmasi. Semua item, stok, dan HPP diperbarui.");
+            }catch(Exception e){toast("Data belum valid. Pastikan semua item terdaftar di Stok dan jumlah/harga benar.");}
         }).show();
     }
     private int num(EditText e){String s=e.getText().toString().trim();return s.isEmpty()?0:Integer.parseInt(s);}
