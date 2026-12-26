@@ -178,24 +178,22 @@ public class MainActivity extends Activity {
             }
         }catch(Exception ignored){}
         boolean changed=false;
-        if(flowers.isEmpty()){
-            String[][] data={
-                {"Aster Kuning","10000"},{"Aster Orange","10000"},{"Aster Pink","10000"},{"Aster Putih","10000"},
-                {"Bunga Matahari","35000"},{"Fiji Kuning","10000"},{"Fiji Merah","10000"},{"Fiji Pink","10000"},{"Fiji Putih","10000"},
-                {"Pom Coklat","10000"},{"Pom Hijau","10000"},{"Pom Rafael","10000"},{"Pom Quinty","10000"},
-                {"Rose Candy","15000"},{"Rose Merah","15000"},{"Rose Orange","15000"},{"Rose Pink","15000"},{"Rose Pink Soft","15000"},{"Rose Putih","15000"},
-                {"Swan Kuning","10000"},{"Swan Putih","10000"},{"Chamomile","15000"},{"Mimosa","10000"},
-                {"Pikok Putih","8000"},{"Pikok Biru","8000"},{"Pikok Ungu","8000"},{"Solidago","10000"},{"Cemara","10000"},{"Ruskus","5000"}
-            };
-            for(String[] item:data)flowers.add(new Flower(item[0],Integer.parseInt(item[1]),0,0));
-            changed=true;
+        String[][] data={
+            {"Aster Kuning","10000"},{"Aster Orange","10000"},{"Aster Pink","10000"},{"Aster Putih","10000"},
+            {"Bunga Matahari","35000"},{"Fiji Kuning","10000"},{"Fiji Merah","10000"},{"Fiji Pink","10000"},{"Fiji Putih","10000"},
+            {"Pom Coklat","10000"},{"Pom Hijau","10000"},{"Pom Rafael","10000"},{"Pom Quinty","10000"},
+            {"Rose Candy","15000"},{"Rose Merah","15000"},{"Rose Orange","15000"},{"Rose Pink","15000"},{"Rose Pink Soft","15000"},{"Rose Putih","15000"},
+            {"Swan Kuning","10000"},{"Swan Putih","10000"},{"Chamomile","15000"},{"Mimosa","10000"},
+            {"Pikok Putih","8000"},{"Pikok Biru","8000"},{"Pikok Ungu","8000"},{"Solidago","10000"},{"Cemara","10000"},{"Ruskus","5000"}
+        };
+        for(String[] item:data){
+            boolean exists=false;for(Flower f:flowers)if(f.name.equalsIgnoreCase(item[0])){exists=true;break;}
+            if(!exists){flowers.add(new Flower(item[0],Integer.parseInt(item[1]),0,0));changed=true;}
         }
-        if(supplies.isEmpty()){
-            supplies.add(new Supply("Kertas wrap",0,0));
-            supplies.add(new Supply("Stiker",0,0));
-            supplies.add(new Supply("Pita",0,0));
-            supplies.add(new Supply("Plastik Packing",0,0));
-            changed=true;
+        String[] supplyNames={"Kertas wrap","Stiker","Pita","Plastik Packing"};
+        for(String name:supplyNames){
+            boolean exists=false;for(Supply s:supplies)if(s.name.equalsIgnoreCase(name)){exists=true;break;}
+            if(!exists){supplies.add(new Supply(name,0,0));changed=true;}
         }
         if(changed||prefs.getString("db","").isEmpty())saveData();
     }
