@@ -10,6 +10,11 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
 import android.content.SharedPreferences;
+import android.content.Intent;
+import android.net.Uri;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.ByteArrayOutputStream;
 import com.dailybloom.app.LocalDatabase;
 import android.text.InputType;
 import org.json.JSONArray;
@@ -23,6 +28,7 @@ public class MainActivity extends Activity {
     private String currentMenu="Dashboard";
     private SharedPreferences prefs;
     private LocalDatabase localDatabase;
+    private static final int REQUEST_BACKUP_EXPORT=7101,REQUEST_BACKUP_IMPORT=7102;
     private final ArrayList<Flower> flowers=new ArrayList<>();
     private final ArrayList<Supply> supplies=new ArrayList<>();
     private final ArrayList<Purchase> purchases=new ArrayList<>();
@@ -59,7 +65,38 @@ public class MainActivity extends Activity {
         TextView foot=text("DAILY BLOOM • Data tersimpan di perangkat ini",10,Color.GRAY);foot.setGravity(Gravity.CENTER);foot.setPadding(0,dp(22),0,0);page.addView(foot);
         setContentView(scroll);
     }
-    private void renderContent(){content.removeAllViews();switch(currentMenu){case "Dashboard":renderDashboard();break;case "Stok":renderStock();break;case "Pembelian":renderPurchases();break;case "Penjualan":renderSales();break;case "Laporan":renderReports();break;case "Pengaturan":heading("Pengaturan");card(text("DAILY BLOOM • Fresh Blue • Mode offline",13,navy));card(text("Data tersimpan di perangkat ini. Backup dan akun karyawan akan ditambahkan pada tahap berikutnya.",12,ink));break;default:heading(currentMenu);card(text("Fitur "+currentMenu+" akan diaktifkan pada tahap berikutnya.",14,ink));}}
+    private void renderContent(){content.removeAllViews();switch(currentMenu){case "Dashboard":renderDashboard();break;case "Stok":renderStock();break;case "Pembelian":renderPurchases();break;case "Penjualan":renderSales();break;case "Laporan":renderReports();break;case "Pengaturan":renderSettings();break;default:heading(currentMenu);card(text("Fitur "+currentMenu+" akan diaktifkan pada tahap berikutnya.",14,ink));}}
+    private void renderSettings(){
+        heading("Pengaturan");
+        card(text("DAILY BLOOM • Fresh Blue • Mode offline",13,navy));
+        card(text("Data utama tersimpan di perangkat ini. Buat backup secara berkala agar data tetap aman jika aplikasi dihapus atau perangkat bermasalah.",12,ink));
+        Button export=button("Buat backup data (JSON)",true);content.addView(export,match());export.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"DAILY_BLOOM_Backup.json");startActivityForResult(i,REQUEST_BACKUP_EXPORT);});
+        Button restore=button("Pulihkan dari backup JSON",false);content.addView(restore,match());restore.setOnClickListener(v->{new AlertDialog.Builder(this).setTitle("Pulihkan data?").setMessage("Data aplikasi saat ini akan diganti dengan isi file backup. Pastikan Anda sudah membuat backup terbaru sebelum melanjutkan.").setNegativeButton("Batal",null).setPositiveButton("Pilih file",(d,w)->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");startActivityForResult(i,REQUEST_BACKUP_IMPORT);}).show();});
+        card(text("Penting: jangan hapus aplikasi sebelum membuat dan menyimpan file backup. File backup dapat disimpan di penyimpanan perangkat atau Google Drive.",12,ink));
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);
+        if(resultCode!=RESULT_OK||data==null||data.getData()==null)return;
+        Uri uri=data.getData();
+        try{
+            if(requestCode==REQUEST_BACKUP_EXPORT){
+                String payload=prefs.getString("db","");
+                if(payload==null||payload.trim().isEmpty())throw new Exception("Data belum tersedia untuk dibackup.");
+                OutputStream out=getContentResolver().openOutputStream(uri);
+                if(out==null)throw new Exception("File tidak dapat dibuat.");
+                out.write(payload.getBytes("UTF-8"));out.flush();out.close();toast("Backup DAILY BLOOM berhasil disimpan.");
+            }else if(requestCode==REQUEST_BACKUP_IMPORT){
+                InputStream in=getContentResolver().openInputStream(uri);if(in==null)throw new Exception("File tidak dapat dibaca.");
+                ByteArrayOutputStream buffer=new ByteArrayOutputStream();byte[] bytes=new byte[4096];int count;while((count=in.read(bytes))!=-1)buffer.write(bytes,0,count);in.close();
+                String payload=new String(buffer.toByteArray(),"UTF-8");JSONObject check=new JSONObject(payload);
+                if(check.optJSONArray("flowers")==null||check.optJSONArray("supplies")==null)throw new Exception("Format backup tidak sesuai.");
+                if(!localDatabase.writeState(payload))throw new Exception("Database tidak dapat menyimpan file backup.");
+                prefs.edit().putString("db",payload).apply();
+                flowers.clear();supplies.clear();purchases.clear();sales.clear();stockLogs.clear();suppliers.clear();expenses.clear();
+                loadData();showApp();toast("Backup berhasil dipulihkan.");
+            }
+        }catch(Exception e){toast("Gagal memproses backup: "+(e.getMessage()==null?"periksa file dan coba lagi.":e.getMessage()));}
+    }
     private void renderDashboard(){heading("Dashboard");metric("Jenis bunga",String.valueOf(flowers.size()));int total=0;for(Flower f:flowers)total+=f.stock;metric("Total stok bunga",total+" tangkai");metric("Jenis supplies",String.valueOf(supplies.size()));int low=0;for(Flower f:flowers)if(f.stock<=f.minimumStock)low++;for(Supply x:supplies)if(x.stock<=x.minimumStock)low++;metric("Stok mencapai batas minimum",String.valueOf(low));metric("Transaksi pembelian",String.valueOf(purchases.size()));card(text("Pembelian yang dikonfirmasi akan otomatis menambah stok dan memperbarui HPP rata-rata.",12,navy));}
     private void renderStock(){
         heading("Stok Bunga");
