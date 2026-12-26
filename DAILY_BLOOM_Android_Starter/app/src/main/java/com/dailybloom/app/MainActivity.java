@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
         heading("Aktivitas Stok");
         Button damaged=button("Catat bunga rusak",false);content.addView(damaged,match());damaged.setOnClickListener(v->showStockChangeDialog(false));
         Button opname=button("Stok opname / penyesuaian",false);content.addView(opname,match());opname.setOnClickListener(v->showStockChangeDialog(true));
+        Button supplyOpname=button("Stok opname supplies",false);content.addView(supplyOpname,match());supplyOpname.setOnClickListener(v->showSupplyOpnameDialog());
         if(stockLogs.isEmpty())card(text("Belum ada riwayat perubahan stok.",12,ink));
         for(int i=stockLogs.size()-1;i>=0;i--){StockLog log=stockLogs.get(i);LinearLayout entry=panel();TextView h=text(log.type+" • "+log.name,14,navy);h.setTypeface(null,Typeface.BOLD);entry.addView(h);entry.addView(text(log.date+" • "+log.reason,11,ink));entry.addView(text("Stok: "+log.before+" → "+log.after+" (perubahan "+(log.after-log.before)+")",12,ink));}
         heading("Stok Supplies");
@@ -108,6 +109,16 @@ public class MainActivity extends Activity {
         Button add=button("+ Pembelian baru",true);content.addView(add,match());add.setOnClickListener(v->showPurchaseDialog());
         if(purchases.isEmpty())card(text("Belum ada riwayat pembelian.",13,ink));
         for(Purchase p:purchases){LinearLayout box=panel();TextView h=text(p.type+" • "+p.status,15,navy);h.setTypeface(null,Typeface.BOLD);box.addView(h);box.addView(text(p.date+"  |  Supplier: "+p.supplier,12,ink));int total=0;for(Line l:p.lines)total+=l.qty*l.price;total+=p.packing+p.ongkir+p.parkir+p.kargo+p.other;box.addView(text(p.lines.size()+" item  •  Total "+rupiah(total),13,ink));}
+    }
+    private void showSupplyOpnameDialog(){
+        if(supplies.isEmpty()){toast("Belum ada data supplies.");return;}
+        LinearLayout f=form();Spinner item=new Spinner(this);item.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,supplyNames()));f.addView(item);
+        EditText qty=field("Jumlah fisik saat ini (pcs)","",true),reason=field("Alasan / keterangan","",false);f.addView(qty);f.addView(reason);
+        new AlertDialog.Builder(this).setTitle("Stok opname supplies").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
+            try{Supply sp=findSupply(item.getSelectedItem().toString());int value=num(qty);String note=reason.getText().toString().trim();if(sp==null||value<0||note.isEmpty())throw new Exception();
+                StockLog log=new StockLog();log.type="Stok Opname Supplies";log.name=sp.name;log.date=java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());log.reason=note;log.quantity=value-sp.stock;log.before=sp.stock;log.after=value;sp.stock=value;stockLogs.add(log);saveData();renderContent();toast("Stok supplies berhasil diperbarui.");
+            }catch(Exception e){toast("Periksa jumlah fisik dan alasan.");}
+        }).show();
     }
     private void showStockChangeDialog(boolean opname){
         if(flowers.isEmpty()){toast("Belum ada data bunga.");return;}
