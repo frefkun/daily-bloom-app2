@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
             PurchaseRow row=new PurchaseRow();
             LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(dp(10),dp(8),dp(10),dp(8));card.setBackground(round(Color.rgb(242,246,252),10));
             LinearLayout.LayoutParams cp=match();cp.bottomMargin=dp(8);rowsBox.addView(card,cp);
-            row.name=field("Nama item (sesuai master stok)","",false);
+            row.name=autoField(flowerNames(),"Cari atau pilih item");
             row.qty=field("Jumlah unit / tangkai","",true);
             row.price=field("Harga beli per unit (Rp)","",true);
             card.addView(row.name);card.addView(row.qty);card.addView(row.price);
