@@ -113,11 +113,16 @@ public class MainActivity extends Activity {
         for(Purchase p:purchases){LinearLayout box=panel();TextView h=text(p.type+" • "+p.status,15,navy);h.setTypeface(null,Typeface.BOLD);box.addView(h);box.addView(text(p.date+"  |  Supplier: "+p.supplier,12,ink));int total=0;for(Line l:p.lines)total+=l.qty*l.price;total+=p.packing+p.ongkir+p.parkir+p.kargo+p.other;box.addView(text(p.lines.size()+" item  •  Total "+rupiah(total),13,ink));}
     }
     private void showSupplierManager(){
-        LinearLayout box=form();Button add=button("+ Tambah supplier",true);box.addView(add,match());
-        if(suppliers.isEmpty())box.addView(text("Belum ada supplier terdaftar.",12,ink));
-        for(int i=0;i<suppliers.size();i++){final int ix=i;String value=suppliers.get(i);LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);TextView label=text(value,14,navy);row.addView(label,new LinearLayout.LayoutParams(0,dp(46),1));Button edit=button("Edit",false),del=button("Hapus",false);row.addView(edit);row.addView(del);box.addView(row);edit.setOnClickListener(v->{EditText input=field("Nama supplier",suppliers.get(ix),false);new AlertDialog.Builder(this).setTitle("Ubah supplier").setView(input).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{String n=input.getText().toString().trim();if(n.isEmpty()){toast("Nama supplier wajib diisi.");return;}for(int k=0;k<suppliers.size();k++)if(k!=ix&&suppliers.get(k).equalsIgnoreCase(n)){toast("Nama supplier sudah digunakan.");return;}String old=suppliers.set(ix,n);for(Purchase p:purchases)if(old.equals(p.supplier))p.supplier=n;saveData();showSupplierManager();}).show();});del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Hapus supplier?").setMessage("Riwayat pembelian tetap tersimpan.").setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w)->{suppliers.remove(ix);saveData();showSupplierManager();}).show());}
-        add.setOnClickListener(v->{EditText input=field("Nama supplier baru","",false);new AlertDialog.Builder(this).setTitle("Tambah supplier").setView(input).setNegativeButton("Batal",null).setPositiveButton("Tambah",(d,w)->{String n=input.getText().toString().trim();if(n.isEmpty()){toast("Nama supplier wajib diisi.");return;}for(String old:suppliers)if(old.equalsIgnoreCase(n)){toast("Supplier sudah terdaftar.");return;}suppliers.add(n);saveData();showSupplierManager();}).show();});
-        new AlertDialog.Builder(this).setTitle("Master supplier").setView(box).setNegativeButton("Selesai",null).show();
+        String[] names=suppliers.toArray(new String[0]);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Master supplier").setItems(names,(d,which)->{
+            String selected=suppliers.get(which);
+            new AlertDialog.Builder(this).setTitle(selected).setItems(new String[]{"Ubah nama","Hapus"},(x,action)->{
+                if(action==0){EditText input=field("Nama supplier",selected,false);new AlertDialog.Builder(this).setTitle("Ubah supplier").setView(input).setNegativeButton("Batal",null).setPositiveButton("Simpan",(q,z)->{String n=input.getText().toString().trim();if(n.isEmpty()){toast("Nama supplier wajib diisi.");return;}for(String old:suppliers)if(!old.equals(selected)&&old.equalsIgnoreCase(n)){toast("Nama supplier sudah digunakan.");return;}int ix=suppliers.indexOf(selected);if(ix>=0)suppliers.set(ix,n);for(Purchase p:purchases)if(selected.equals(p.supplier))p.supplier=n;saveData();}).show();}
+                else new AlertDialog.Builder(this).setTitle("Hapus supplier?").setMessage("Riwayat pembelian tetap tersimpan.").setNegativeButton("Batal",null).setPositiveButton("Hapus",(q,z)->{suppliers.remove(selected);saveData();}).show();
+            }).show();
+        }).setPositiveButton("Tambah supplier",(d,w)->{EditText input=field("Nama supplier baru","",false);new AlertDialog.Builder(this).setTitle("Tambah supplier").setView(input).setNegativeButton("Batal",null).setPositiveButton("Tambah",(q,z)->{String n=input.getText().toString().trim();if(n.isEmpty()){toast("Nama supplier wajib diisi.");return;}for(String old:suppliers)if(old.equalsIgnoreCase(n)){toast("Supplier sudah terdaftar.");return;}suppliers.add(n);saveData();}).show();}).setNegativeButton("Selesai",null).create();
+        if(suppliers.isEmpty())dialog.setMessage("Belum ada supplier. Tekan Tambah supplier untuk membuat data baru.");
+        dialog.show();
     }
     private void showSupplyOpnameDialog(){
         if(supplies.isEmpty()){toast("Belum ada data supplies.");return;}
@@ -163,7 +168,7 @@ public class MainActivity extends Activity {
             PurchaseRow row=new PurchaseRow();
             LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(dp(10),dp(8),dp(10),dp(8));card.setBackground(round(Color.rgb(242,246,252),10));
             LinearLayout.LayoutParams cp=match();cp.bottomMargin=dp(8);rowsBox.addView(card,cp);
-            row.name=autoField(flowerNames(),"Cari atau pilih item");
+            row.name=autoField(type.getSelectedItemPosition()==0?flowerNames():supplyNames(),"Cari atau pilih item");
             row.qty=field("Jumlah unit / tangkai","",true);
             row.price=field("Harga beli per unit (Rp)","",true);
             card.addView(row.name);card.addView(row.qty);card.addView(row.price);
