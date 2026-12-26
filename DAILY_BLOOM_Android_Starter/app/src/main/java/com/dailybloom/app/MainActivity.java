@@ -151,13 +151,13 @@ public class MainActivity extends Activity {
         card(text("Data utama tersimpan di perangkat ini. Buat backup secara berkala agar data tetap aman jika aplikasi dihapus atau perangkat bermasalah.",12,ink));
         Button pack=button("Atur harga kemasan",false);content.addView(pack,match());pack.setOnClickListener(v->showPackagingPrices());
         Button export=button("Buat backup data (JSON)",true);content.addView(export,match());export.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"DAILY_BLOOM_Backup.json");startActivityForResult(i,REQUEST_BACKUP_EXPORT);});
-        Button restore=button("Pulihkan dari backup JSON",false);content.addView(restore,match());restore.setOnClickListener(v->{new AlertDialog.Builder(this).setTitle("Pulihkan data?").setMessage("Data aplikasi saat ini akan diganti dengan isi file backup. Pastikan Anda sudah membuat backup terbaru sebelum melanjutkan.").setNegativeButton("Batal",null).setPositiveButton("Pilih file",(d,w)->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");startActivityForResult(i,REQUEST_BACKUP_IMPORT);}).show();});
+        Button restore=button("Pulihkan dari backup JSON",false);content.addView(restore,match());restore.setOnClickListener(v->{new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Pulihkan data?").setMessage("Data aplikasi saat ini akan diganti dengan isi file backup. Pastikan Anda sudah membuat backup terbaru sebelum melanjutkan.").setNegativeButton("Batal",null).setPositiveButton("Pilih file",(d,w)->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");startActivityForResult(i,REQUEST_BACKUP_IMPORT);}).show();});
         card(text("Penting: jangan hapus aplikasi sebelum membuat dan menyimpan file backup. File backup dapat disimpan di penyimpanan perangkat atau Google Drive.",12,ink));
     }
     private void showPackagingPrices(){
         LinearLayout f=form();EditText small=field("Small Packaging (Rp)",String.valueOf(packPrices[1]),true),medium=field("Medium Packaging (Rp)",String.valueOf(packPrices[2]),true),large=field("Large Packaging (Rp)",String.valueOf(packPrices[3]),true);
         f.addView(small);f.addView(medium);f.addView(large);
-        new AlertDialog.Builder(this).setTitle("Harga jual kemasan").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Harga jual kemasan").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
             try{int a=num(small),b=num(medium),c=num(large);if(a<0||b<0||c<0)throw new Exception();packPrices[1]=a;packPrices[2]=b;packPrices[3]=c;saveData();toast("Harga kemasan berhasil diperbarui.");}
             catch(Exception e){toast("Masukkan harga kemasan yang valid.");}
         }).show();
@@ -190,7 +190,7 @@ public class MainActivity extends Activity {
         heading("Stok Bunga");
         Button add=button("+ Tambah bunga",true);content.addView(add,match());add.setOnClickListener(v->showFlowerDialog(-1));
         if(flowers.isEmpty())card(text("Belum ada data bunga. Tambahkan nama bunga dan harga jual terlebih dahulu.",13,ink));
-        for(int i=0;i<flowers.size();i++){final int ix=i;Flower f=flowers.get(i);LinearLayout box=panel();TextView t=text(f.name,16,ivory);t.setTypeface(null,Typeface.BOLD);box.addView(t);box.addView(text("Stok: "+f.stock+" tangkai  •  Minimum: "+f.minimumStock+"  •  HPP: "+rupiah((int)Math.round(f.cost))+"  •  Jual: "+rupiah(f.price),12,ink));LinearLayout actions=new LinearLayout(this);Button edit=button("Edit",false),del=button("Hapus",false);LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,dp(40),1);a.topMargin=dp(6);a.rightMargin=dp(5);actions.addView(edit,a);LinearLayout.LayoutParams d=new LinearLayout.LayoutParams(0,dp(40),1);d.topMargin=dp(6);actions.addView(del,d);box.addView(actions);edit.setOnClickListener(v->showFlowerDialog(ix));del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Hapus bunga?").setMessage(f.name).setNegativeButton("Batal",null).setPositiveButton("Hapus",(x,w)->{flowers.remove(ix);saveData();renderContent();}).show());}
+        for(int i=0;i<flowers.size();i++){final int ix=i;Flower f=flowers.get(i);LinearLayout box=panel();TextView t=text(f.name,16,ivory);t.setTypeface(null,Typeface.BOLD);box.addView(t);box.addView(text("Stok: "+f.stock+" tangkai  •  Minimum: "+f.minimumStock+"  •  HPP: "+rupiah((int)Math.round(f.cost))+"  •  Jual: "+rupiah(f.price),12,ink));LinearLayout actions=new LinearLayout(this);Button edit=button("Edit",false),del=button("Hapus",false);LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,dp(40),1);a.topMargin=dp(6);a.rightMargin=dp(5);actions.addView(edit,a);LinearLayout.LayoutParams d=new LinearLayout.LayoutParams(0,dp(40),1);d.topMargin=dp(6);actions.addView(del,d);box.addView(actions);edit.setOnClickListener(v->showFlowerDialog(ix));del.setOnClickListener(v->new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Hapus bunga?").setMessage(f.name).setNegativeButton("Batal",null).setPositiveButton("Hapus",(x,w)->{flowers.remove(ix);saveData();renderContent();}).show());}
         heading("Aktivitas Stok");
         Button damaged=button("Catat bunga rusak",false);content.addView(damaged,match());damaged.setOnClickListener(v->showStockChangeDialog(false));
         Button opname=button("Stok opname / penyesuaian",false);content.addView(opname,match());opname.setOnClickListener(v->showStockChangeDialog(true));
@@ -200,7 +200,7 @@ public class MainActivity extends Activity {
         heading("Stok Supplies");
         Button addS=button("+ Tambah supplies",false);content.addView(addS,match());addS.setOnClickListener(v->showSupplyDialog(-1));
         if(supplies.isEmpty())card(text("Belum ada supplies. Tambahkan wrap, stiker, pita, dan plastik packing.",13,ink));
-        for(int i=0;i<supplies.size();i++){final int ix=i;Supply s=supplies.get(i);LinearLayout box=panel();TextView t=text(s.name,15,ivory);t.setTypeface(null,Typeface.BOLD);box.addView(t);box.addView(text("Stok: "+s.stock+"  •  Minimum: "+s.minimumStock+"  •  HPP: "+rupiah((int)Math.round(s.cost)),12,ink));LinearLayout actions=new LinearLayout(this);Button edit=button("Edit",false),del=button("Hapus",false);LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,dp(40),1);a.topMargin=dp(6);a.rightMargin=dp(5);actions.addView(edit,a);LinearLayout.LayoutParams d=new LinearLayout.LayoutParams(0,dp(40),1);d.topMargin=dp(6);actions.addView(del,d);box.addView(actions);edit.setOnClickListener(v->showSupplyDialog(ix));del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Hapus supplies?").setMessage(s.name).setNegativeButton("Batal",null).setPositiveButton("Hapus",(x,w)->{supplies.remove(ix);saveData();renderContent();}).show());}
+        for(int i=0;i<supplies.size();i++){final int ix=i;Supply s=supplies.get(i);LinearLayout box=panel();TextView t=text(s.name,15,ivory);t.setTypeface(null,Typeface.BOLD);box.addView(t);box.addView(text("Stok: "+s.stock+"  •  Minimum: "+s.minimumStock+"  •  HPP: "+rupiah((int)Math.round(s.cost)),12,ink));LinearLayout actions=new LinearLayout(this);Button edit=button("Edit",false),del=button("Hapus",false);LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,dp(40),1);a.topMargin=dp(6);a.rightMargin=dp(5);actions.addView(edit,a);LinearLayout.LayoutParams d=new LinearLayout.LayoutParams(0,dp(40),1);d.topMargin=dp(6);actions.addView(del,d);box.addView(actions);edit.setOnClickListener(v->showSupplyDialog(ix));del.setOnClickListener(v->new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Hapus supplies?").setMessage(s.name).setNegativeButton("Batal",null).setPositiveButton("Hapus",(x,w)->{supplies.remove(ix);saveData();renderContent();}).show());}
     }
     private void renderSales(){
         heading("Penjualan");
@@ -211,14 +211,14 @@ public class MainActivity extends Activity {
     }
     private void showSaleDialog(){
         if(flowers.isEmpty()){toast("Data bunga belum tersedia.");return;}
-        LinearLayout f=form();Spinner payment=new Spinner(this);payment.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Cash","QRIS"}));f.addView(payment);
-        Spinner packaging=new Spinner(this);packaging.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,packNames));f.addView(packaging);
+        LinearLayout f=form();Spinner payment=new Spinner(this);payment.setAdapter(darkAdapter(new String[]{"Cash","QRIS"}));f.addView(payment);
+        Spinner packaging=new Spinner(this);packaging.setAdapter(darkAdapter(packNames));f.addView(packaging);
         TextView title=text("Daftar bunga terjual",14,ivory);title.setTypeface(null,Typeface.BOLD);f.addView(title);
         LinearLayout rowsBox=new LinearLayout(this);rowsBox.setOrientation(1);f.addView(rowsBox);ArrayList<PurchaseRow> rows=new ArrayList<>();
         Runnable addRow=()->{PurchaseRow row=new PurchaseRow();LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(8),dp(6),dp(8),dp(6));c.setBackground(round(Color.rgb(20,43,98),10));LinearLayout.LayoutParams cp=match();cp.bottomMargin=dp(6);rowsBox.addView(c,cp);row.name=autoField(flowerNames(),"Cari atau pilih bunga");row.qty=field("Jumlah tangkai","",true);row.price=field("Harga jual otomatis","",true);row.price.setFocusable(false);row.price.setClickable(false);c.addView(row.name);c.addView(row.qty);c.addView(row.price);TextView stockInfo=text("Pilih bunga untuk melihat stok tersedia.",11,blue);c.addView(stockInfo);row.name.setOnItemClickListener((parent,view,pos,id)->{Flower selected=findFlower(row.name.getText().toString());if(selected!=null){row.price.setText(String.valueOf(selected.price));stockInfo.setText("Stok tersedia: "+selected.stock+" tangkai");}else{row.price.setText("");stockInfo.setText("Pilih bunga untuk melihat stok tersedia.");}});row.name.setOnFocusChangeListener((v,has)->{if(has)row.name.showDropDown();});rows.add(row);};addRow.run();
         Button more=button("+ Tambah bunga",false);f.addView(more,match());more.setOnClickListener(v->addRow.run());
         ScrollView sc=new ScrollView(this);sc.addView(f);
-        new AlertDialog.Builder(this).setTitle("Penjualan baru").setView(sc).setNegativeButton("Batal",null).setPositiveButton("Simpan penjualan",(d,w)->{
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Penjualan baru").setView(sc).setNegativeButton("Batal",null).setPositiveButton("Simpan penjualan",(d,w)->{
             try{Sale sale=new Sale();sale.date=java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());sale.payment=payment.getSelectedItem().toString();int pi=packaging.getSelectedItemPosition();sale.packaging=packNames[pi];sale.packagingPrice=packPrices[pi];
                 for(PurchaseRow row:rows){String name=row.name.getText().toString().trim();int q=num(row.qty),pr=num(row.price);if(name.isEmpty()||q<=0||pr<=0)throw new Exception();Flower fl=findFlower(name);if(fl==null)throw new Exception();name=fl.name;sale.lines.add(new SaleLine(fl.name,q,pr,fl.cost));}
                 if(sale.lines.isEmpty())throw new Exception();
@@ -246,10 +246,10 @@ public class MainActivity extends Activity {
         for(int i=expenses.size()-1;i>=0;i--){Expense e=expenses.get(i);LinearLayout box=panel();TextView h=text(e.category+" • "+rupiah(e.amount),14,ivory);h.setTypeface(null,Typeface.BOLD);box.addView(h);box.addView(text(e.date+" • "+e.payment,11,blue));box.addView(text(e.description,12,ink));}
     }
     private void showExpenseDialog(){
-        LinearLayout f=form();Spinner category=new Spinner(this);String[] categories={"Listrik","Internet","Gaji","Transportasi","Kebersihan","Lain-lain"};category.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,categories));
-        EditText description=field("Keterangan pengeluaran","",false),amount=field("Nominal (Rp)","",true);Spinner payment=new Spinner(this);payment.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Cash","QRIS"}));
+        LinearLayout f=form();Spinner category=new Spinner(this);String[] categories={"Listrik","Internet","Gaji","Transportasi","Kebersihan","Lain-lain"};category.setAdapter(darkAdapter(categories));
+        EditText description=field("Keterangan pengeluaran","",false),amount=field("Nominal (Rp)","",true);Spinner payment=new Spinner(this);payment.setAdapter(darkAdapter(new String[]{"Cash","QRIS"}));
         f.addView(category);f.addView(description);f.addView(amount);f.addView(payment);
-        new AlertDialog.Builder(this).setTitle("Catat pengeluaran").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Catat pengeluaran").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
             try{String note=description.getText().toString().trim();int value=num(amount);if(note.isEmpty()||value<=0)throw new Exception();Expense e=new Expense();e.date=java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());e.category=category.getSelectedItem().toString();e.description=note;e.amount=value;e.payment=payment.getSelectedItem().toString();expenses.add(e);saveData();renderContent();toast("Pengeluaran berhasil dicatat.");}
             catch(Exception ex){toast("Isi keterangan dan nominal yang benar.");}
         }).show();
@@ -264,21 +264,21 @@ public class MainActivity extends Activity {
     }
     private void showSupplierManager(){
         String[] names=suppliers.toArray(new String[0]);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Master supplier").setItems(names,(d,which)->{
+        AlertDialog dialog=new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Master supplier").setItems(names,(d,which)->{
             String selected=suppliers.get(which);
-            new AlertDialog.Builder(this).setTitle(selected).setItems(new String[]{"Ubah nama","Hapus"},(x,action)->{
-                if(action==0){EditText input=field("Nama supplier",selected,false);new AlertDialog.Builder(this).setTitle("Ubah supplier").setView(input).setNegativeButton("Batal",null).setPositiveButton("Simpan",(q,z)->{String n=input.getText().toString().trim();if(n.isEmpty()){toast("Nama supplier wajib diisi.");return;}for(String old:suppliers)if(!old.equals(selected)&&old.equalsIgnoreCase(n)){toast("Nama supplier sudah digunakan.");return;}int ix=suppliers.indexOf(selected);if(ix>=0)suppliers.set(ix,n);for(Purchase p:purchases)if(selected.equals(p.supplier))p.supplier=n;saveData();}).show();}
-                else new AlertDialog.Builder(this).setTitle("Hapus supplier?").setMessage("Riwayat pembelian tetap tersimpan.").setNegativeButton("Batal",null).setPositiveButton("Hapus",(q,z)->{suppliers.remove(selected);saveData();}).show();
+            new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(selected).setItems(new String[]{"Ubah nama","Hapus"},(x,action)->{
+                if(action==0){EditText input=field("Nama supplier",selected,false);new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Ubah supplier").setView(input).setNegativeButton("Batal",null).setPositiveButton("Simpan",(q,z)->{String n=input.getText().toString().trim();if(n.isEmpty()){toast("Nama supplier wajib diisi.");return;}for(String old:suppliers)if(!old.equals(selected)&&old.equalsIgnoreCase(n)){toast("Nama supplier sudah digunakan.");return;}int ix=suppliers.indexOf(selected);if(ix>=0)suppliers.set(ix,n);for(Purchase p:purchases)if(selected.equals(p.supplier))p.supplier=n;saveData();}).show();}
+                else new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Hapus supplier?").setMessage("Riwayat pembelian tetap tersimpan.").setNegativeButton("Batal",null).setPositiveButton("Hapus",(q,z)->{suppliers.remove(selected);saveData();}).show();
             }).show();
-        }).setPositiveButton("Tambah supplier",(d,w)->{EditText input=field("Nama supplier baru","",false);new AlertDialog.Builder(this).setTitle("Tambah supplier").setView(input).setNegativeButton("Batal",null).setPositiveButton("Tambah",(q,z)->{String n=input.getText().toString().trim();if(n.isEmpty()){toast("Nama supplier wajib diisi.");return;}for(String old:suppliers)if(old.equalsIgnoreCase(n)){toast("Supplier sudah terdaftar.");return;}suppliers.add(n);saveData();}).show();}).setNegativeButton("Selesai",null).create();
+        }).setPositiveButton("Tambah supplier",(d,w)->{EditText input=field("Nama supplier baru","",false);new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Tambah supplier").setView(input).setNegativeButton("Batal",null).setPositiveButton("Tambah",(q,z)->{String n=input.getText().toString().trim();if(n.isEmpty()){toast("Nama supplier wajib diisi.");return;}for(String old:suppliers)if(old.equalsIgnoreCase(n)){toast("Supplier sudah terdaftar.");return;}suppliers.add(n);saveData();}).show();}).setNegativeButton("Selesai",null).create();
         if(suppliers.isEmpty())dialog.setMessage("Belum ada supplier. Tekan Tambah supplier untuk membuat data baru.");
         dialog.show();
     }
     private void showSupplyOpnameDialog(){
         if(supplies.isEmpty()){toast("Belum ada data supplies.");return;}
-        LinearLayout f=form();Spinner item=new Spinner(this);item.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,supplyNames()));f.addView(item);
+        LinearLayout f=form();Spinner item=new Spinner(this);item.setAdapter(darkAdapter(supplyNames().toArray(new String[0])));f.addView(item);
         EditText qty=field("Jumlah fisik saat ini (pcs)","",true),reason=field("Alasan / keterangan","",false);f.addView(qty);f.addView(reason);
-        new AlertDialog.Builder(this).setTitle("Stok opname supplies").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Stok opname supplies").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
             try{Supply sp=findSupply(item.getSelectedItem().toString());int value=num(qty);String note=reason.getText().toString().trim();if(sp==null||value<0||note.isEmpty())throw new Exception();
                 StockLog log=new StockLog();log.type="Stok Opname Supplies";log.name=sp.name;log.date=java.text.DateFormat.getDateTimeInstance().format(new java.util.Date());log.reason=note;log.quantity=value-sp.stock;log.before=sp.stock;log.after=value;sp.stock=value;stockLogs.add(log);saveData();renderContent();toast("Stok supplies berhasil diperbarui.");
             }catch(Exception e){toast("Periksa jumlah fisik dan alasan.");}
@@ -287,10 +287,10 @@ public class MainActivity extends Activity {
     private void showStockChangeDialog(boolean opname){
         if(flowers.isEmpty()){toast("Belum ada data bunga.");return;}
         LinearLayout f=form();
-        Spinner item=new Spinner(this);item.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,flowerNames()));f.addView(item);
+        Spinner item=new Spinner(this);item.setAdapter(darkAdapter(flowerNames().toArray(new String[0])));f.addView(item);
         EditText qty=field(opname?"Jumlah fisik saat ini (tangkai)":"Jumlah bunga rusak (tangkai)","",true);
         EditText reason=field("Alasan / keterangan","",false);f.addView(qty);f.addView(reason);
-        new AlertDialog.Builder(this).setTitle(opname?"Stok opname bunga":"Catat bunga rusak").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(opname?"Stok opname bunga":"Catat bunga rusak").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
             try{
                 Flower fl=findFlower(item.getSelectedItem().toString());int value=num(qty);String note=reason.getText().toString().trim();
                 if(fl==null||value<0||note.isEmpty())throw new Exception();
@@ -301,14 +301,14 @@ public class MainActivity extends Activity {
             }catch(Exception e){toast("Data tidak valid. Pastikan jumlah dan alasan terisi serta stok tidak menjadi negatif.");}
         }).show();
     }
-    private void showFlowerDialog(int index){boolean edit=index>=0;Flower old=edit?flowers.get(index):null;LinearLayout f=form();EditText n=field("Nama bunga",edit?old.name:"",false),p=field("Harga jual per tangkai (Rp)",edit?String.valueOf(old.price):"",true),m=field("Batas minimum stok (tangkai)",edit?String.valueOf(old.minimumStock):"0",true);f.addView(n);f.addView(p);f.addView(m);new AlertDialog.Builder(this).setTitle(edit?"Edit bunga":"Tambah bunga").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{try{String name=n.getText().toString().trim();int price=num(p),min=num(m);if(name.isEmpty()||price<0||min<0)throw new Exception();for(int i=0;i<flowers.size();i++)if((!edit||i!=index)&&flowers.get(i).name.equalsIgnoreCase(name))throw new Exception();if(edit){old.name=name;old.price=price;old.minimumStock=min;}else{Flower created=new Flower(name,price,0,0);created.minimumStock=min;flowers.add(created);}saveData();renderContent();}catch(Exception e){toast("Periksa nama, harga, dan batas minimum. Nama bunga tidak boleh duplikat.");}}).show();}
-    private void showSupplyDialog(int index){boolean edit=index>=0;Supply old=edit?supplies.get(index):null;LinearLayout f=form();EditText n=field("Nama supplies",edit?old.name:"",false),m=field("Batas minimum stok (pcs)",edit?String.valueOf(old.minimumStock):"0",true);f.addView(n);f.addView(m);new AlertDialog.Builder(this).setTitle(edit?"Edit supplies":"Tambah supplies").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{String name=n.getText().toString().trim();int min=num(m);if(name.isEmpty()||min<0){toast("Periksa nama dan batas minimum.");return;}for(int i=0;i<supplies.size();i++)if((!edit||i!=index)&&supplies.get(i).name.equalsIgnoreCase(name)){toast("Nama supplies sudah ada.");return;}if(edit){old.name=name;old.minimumStock=min;}else{Supply created=new Supply(name,0,0);created.minimumStock=min;supplies.add(created);}saveData();renderContent();}).show();}
+    private void showFlowerDialog(int index){boolean edit=index>=0;Flower old=edit?flowers.get(index):null;LinearLayout f=form();EditText n=field("Nama bunga",edit?old.name:"",false),p=field("Harga jual per tangkai (Rp)",edit?String.valueOf(old.price):"",true),m=field("Batas minimum stok (tangkai)",edit?String.valueOf(old.minimumStock):"0",true);f.addView(n);f.addView(p);f.addView(m);new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(edit?"Edit bunga":"Tambah bunga").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{try{String name=n.getText().toString().trim();int price=num(p),min=num(m);if(name.isEmpty()||price<0||min<0)throw new Exception();for(int i=0;i<flowers.size();i++)if((!edit||i!=index)&&flowers.get(i).name.equalsIgnoreCase(name))throw new Exception();if(edit){old.name=name;old.price=price;old.minimumStock=min;}else{Flower created=new Flower(name,price,0,0);created.minimumStock=min;flowers.add(created);}saveData();renderContent();}catch(Exception e){toast("Periksa nama, harga, dan batas minimum. Nama bunga tidak boleh duplikat.");}}).show();}
+    private void showSupplyDialog(int index){boolean edit=index>=0;Supply old=edit?supplies.get(index):null;LinearLayout f=form();EditText n=field("Nama supplies",edit?old.name:"",false),m=field("Batas minimum stok (pcs)",edit?String.valueOf(old.minimumStock):"0",true);f.addView(n);f.addView(m);new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(edit?"Edit supplies":"Tambah supplies").setView(f).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{String name=n.getText().toString().trim();int min=num(m);if(name.isEmpty()||min<0){toast("Periksa nama dan batas minimum.");return;}for(int i=0;i<supplies.size();i++)if((!edit||i!=index)&&supplies.get(i).name.equalsIgnoreCase(name)){toast("Nama supplies sudah ada.");return;}if(edit){old.name=name;old.minimumStock=min;}else{Supply created=new Supply(name,0,0);created.minimumStock=min;supplies.add(created);}saveData();renderContent();}).show();}
     private static class PurchaseRow { AutoCompleteTextView name; EditText qty,price; }
     private void showPurchaseDialog(){
         if(flowers.isEmpty()&&supplies.isEmpty()){toast("Tambahkan master bunga atau supplies terlebih dahulu di menu Stok.");return;}
         LinearLayout form=form();
         Spinner type=new Spinner(this);
-        type.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Bunga","Supplies"}));
+        type.setAdapter(darkAdapter(new String[]{"Bunga","Supplies"}));
         form.addView(type);
         AutoCompleteTextView supplier=autoField(suppliers,"Pilih atau ketik nama supplier");form.addView(supplier);
         TextView itemsTitle=text("Daftar item pembelian",14,ivory);itemsTitle.setTypeface(null,Typeface.BOLD);itemsTitle.setPadding(0,dp(12),0,dp(4));form.addView(itemsTitle);
@@ -332,13 +332,13 @@ public class MainActivity extends Activity {
         type.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
             public void onNothingSelected(android.widget.AdapterView<?> a){}
             public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){
-                boolean flower=pos==0;for(PurchaseRow row:rows){row.name.setAdapter(new ArrayAdapter<String>(MainActivity.this,android.R.layout.simple_dropdown_item_1line,flower?flowerNames():supplyNames()));row.name.setText("",false);}costLabel.setVisibility(flower?View.VISIBLE:View.GONE);
+                boolean flower=pos==0;for(PurchaseRow row:rows){row.name.setAdapter(darkAdapter((flower?flowerNames():supplyNames()).toArray(new String[0])));row.name.setText("",false);}costLabel.setVisibility(flower?View.VISIBLE:View.GONE);
                 packing.setVisibility(flower?View.VISIBLE:View.GONE);ongkir.setVisibility(flower?View.VISIBLE:View.GONE);
                 parkir.setVisibility(flower?View.VISIBLE:View.GONE);kargo.setVisibility(flower?View.VISIBLE:View.GONE);other.setVisibility(flower?View.VISIBLE:View.GONE);
             }
         });
         ScrollView scroller=new ScrollView(this);scroller.setFillViewport(false);scroller.addView(form);
-        new AlertDialog.Builder(this).setTitle("Pembelian baru").setView(scroller)
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Pembelian baru").setView(scroller)
         .setNegativeButton("Batal",null).setPositiveButton("Konfirmasi pembelian",(d,w)->{
             try{
                 String sup=supplier.getText().toString().trim();
@@ -386,7 +386,7 @@ public class MainActivity extends Activity {
     private ArrayList<String> supplyNames(){ArrayList<String> names=new ArrayList<>();for(Supply s:supplies)names.add(s.name);return names;}
     private Flower findFlower(String name){for(Flower f:flowers)if(f.name.equalsIgnoreCase(name.trim()))return f;return null;}
     private Supply findSupply(String name){for(Supply s:supplies)if(s.name.equalsIgnoreCase(name.trim()))return s;return null;}
-    private AutoCompleteTextView autoField(ArrayList<String> names,String hint){AutoCompleteTextView e=new AutoCompleteTextView(this);e.setSingleLine(true);e.setThreshold(0);e.setHint(hint);e.setTextSize(15);e.setTextColor(ivory);e.setHintTextColor(Color.rgb(150,170,200));e.setPadding(dp(14),dp(12),dp(14),dp(12));e.setBackground(inputBackground());e.setMinHeight(dp(50));e.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_dropdown_item_1line,names));e.setOnFocusChangeListener((v,has)->{if(has)e.showDropDown();});return e;}
+    private AutoCompleteTextView autoField(ArrayList<String> names,String hint){AutoCompleteTextView e=new AutoCompleteTextView(this);e.setSingleLine(true);e.setThreshold(0);e.setHint(hint);e.setTextSize(15);e.setTextColor(ivory);e.setHintTextColor(Color.rgb(150,170,200));e.setPadding(dp(14),dp(12),dp(14),dp(12));e.setBackground(inputBackground());e.setMinHeight(dp(50));e.setAdapter(darkAdapter(names.toArray(new String[0])));e.setDropDownBackgroundDrawable(round(surface,12));e.setOnFocusChangeListener((v,has)->{if(has)e.showDropDown();});return e;}
     private int num(EditText e){String s=e.getText().toString().trim().replace(".","").replaceAll("[^0-9]","");return s.isEmpty()?0:Integer.parseInt(s);}
     private String grouped(int value){return String.format(Locale.US,"%,d",value).replace(",",".");}
     private void loadData(){
@@ -452,6 +452,20 @@ public class MainActivity extends Activity {
         if(changed||prefs.getString("db","").isEmpty())saveData();
     }
     private void saveData(){try{JSONObject root=new JSONObject();JSONArray a=new JSONArray();for(Flower f:flowers){JSONObject o=new JSONObject();o.put("name",f.name);o.put("price",f.price);o.put("stock",f.stock);o.put("cost",f.cost);o.put("minimumStock",f.minimumStock);a.put(o);}root.put("flowers",a);a=new JSONArray();for(Supply s:supplies){JSONObject o=new JSONObject();o.put("name",s.name);o.put("stock",s.stock);o.put("cost",s.cost);o.put("minimumStock",s.minimumStock);a.put(o);}root.put("supplies",a);a=new JSONArray();for(Purchase p:purchases){JSONObject o=new JSONObject();o.put("type",p.type);o.put("supplier",p.supplier);o.put("date",p.date);o.put("status",p.status);o.put("packing",p.packing);o.put("ongkir",p.ongkir);o.put("parkir",p.parkir);o.put("kargo",p.kargo);o.put("other",p.other);JSONArray ls=new JSONArray();for(Line l:p.lines){JSONObject z=new JSONObject();z.put("name",l.name);z.put("qty",l.qty);z.put("price",l.price);ls.put(z);}o.put("lines",ls);a.put(o);}root.put("purchases",a);a=new JSONArray();for(Sale z:sales){JSONObject o=new JSONObject();o.put("date",z.date);o.put("payment",z.payment);o.put("packaging",z.packaging);o.put("packagingPrice",z.packagingPrice);o.put("packagingHpp",z.packagingHpp);JSONArray ls=new JSONArray();for(SaleLine l:z.lines){JSONObject q=new JSONObject();q.put("name",l.name);q.put("qty",l.qty);q.put("price",l.price);q.put("hpp",l.hpp);ls.put(q);}o.put("lines",ls);a.put(o);}root.put("sales",a);a=new JSONArray();for(StockLog z:stockLogs){JSONObject o=new JSONObject();o.put("type",z.type);o.put("name",z.name);o.put("date",z.date);o.put("reason",z.reason);o.put("quantity",z.quantity);o.put("before",z.before);o.put("after",z.after);a.put(o);}root.put("stockLogs",a);a=new JSONArray();for(String n:suppliers)a.put(n);root.put("suppliers",a);a=new JSONArray();for(Expense e:expenses){JSONObject o=new JSONObject();o.put("date",e.date);o.put("category",e.category);o.put("description",e.description);o.put("amount",e.amount);o.put("payment",e.payment);a.put(o);}root.put("expenses",a);a=new JSONArray();for(int price:packPrices)a.put(price);root.put("packPrices",a);String payload=root.toString();boolean stored=localDatabase.writeState(payload);prefs.edit().putString("db",payload).apply();if(!stored)toast("Peringatan: penyimpanan database lokal gagal.");}catch(Exception ignored){toast("Data belum berhasil disimpan. Silakan coba lagi.");}}
+
+    private ArrayAdapter<String> darkAdapter(String[] values){
+        return new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,values){
+            private TextView itemView(String value){
+                TextView t=new TextView(MainActivity.this);t.setText(value);t.setTextColor(ivory);t.setTextSize(15);t.setGravity(Gravity.CENTER_VERTICAL);t.setPadding(dp(14),dp(12),dp(14),dp(12));t.setBackgroundColor(surface);return t;
+            }
+            @Override public View getView(int position,View convertView,android.view.ViewGroup parent){
+                return itemView(getItem(position));
+            }
+            @Override public View getDropDownView(int position,View convertView,android.view.ViewGroup parent){
+                TextView t=itemView(getItem(position));t.setMinHeight(dp(48));return t;
+            }
+        };
+    }
     private LinearLayout form(){LinearLayout x=new LinearLayout(this);x.setOrientation(1);x.setPadding(dp(20),dp(4),dp(20),0);return x;}
     private EditText field(String hint,String value,boolean number){EditText e=new EditText(this);e.setSingleLine(true);e.setText(value);e.setHint(hint);e.setTextSize(15);e.setTextColor(ivory);e.setHintTextColor(Color.rgb(150,170,200));e.setPadding(dp(14),dp(11),dp(14),dp(11));e.setMinHeight(dp(50));e.setBackground(inputBackground());if(number){e.setInputType(InputType.TYPE_CLASS_NUMBER);e.addTextChangedListener(new TextWatcher(){private boolean formatting;public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){}public void afterTextChanged(Editable editable){if(formatting)return;String raw=editable.toString().replace(".","").replaceAll("[^0-9]","");if(raw.isEmpty())return;try{String formatted=String.format(Locale.US,"%,d",Long.parseLong(raw)).replace(",",".");if(!formatted.equals(editable.toString())){formatting=true;editable.replace(0,editable.length(),formatted);e.setSelection(formatted.length());formatting=false;}}catch(Exception ignored){}}});}LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(5);p.bottomMargin=dp(5);e.setLayoutParams(p);return e;}
     private GradientDrawable inputBackground(){GradientDrawable d=round(surfaceAlt,12);d.setStroke(dp(1),Color.rgb(76,100,150));return d;}
